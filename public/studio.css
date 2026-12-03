@@ -980,3 +980,185 @@
 }
 .lyrics-line-row.is-warn .lyrics-syl-badge { color: var(--warn-ink); }
 .lyrics-prompt-out { background: var(--surface-2) !important; }
+
+/* ==================== V3: 6 TABS, LUFS METER, VOICE SCRATCH, TONAL & PITCHY ==================== */
+.studio-tabs-6 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 900px) { .studio-tabs-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .studio-tabs-6 { grid-template-columns: 1fr; } }
+
+.daw-voice-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--deck-line);
+  background: rgb(255 255 255 / 4%);
+}
+.daw-voice-hint {
+  font-size: .78rem;
+  color: var(--deck-muted);
+  flex: 1 1 240px;
+}
+.daw-voice-audio {
+  max-width: 100%;
+  height: 36px;
+}
+
+.ab-metrics {
+  font-family: var(--mono);
+  font-size: .75rem;
+  font-weight: 700;
+  color: var(--ink-2);
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: var(--border-w) solid var(--line);
+}
+.ab-loudness-alert {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  border: var(--border-w) solid var(--warn-border);
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+  font-size: .86rem;
+  font-weight: 600;
+}
+
+.harmony-stack { display: grid; gap: 22px; }
+.harmony-controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 780px) { .harmony-controls { grid-template-columns: 1fr; } }
+
+.chord-pads {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 680px) { .chord-pads { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.chord-pad {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
+  text-align: left;
+}
+.chord-pad:hover, .chord-pad.is-now {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.chord-roman {
+  font-family: var(--mono);
+  font-size: .74rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+.chord-symbol {
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: -.03em;
+}
+.chord-notes {
+  font-family: var(--mono);
+  font-size: .76rem;
+  color: var(--muted);
+}
+.harmony-scale-note {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: .8rem;
+  color: var(--ink-2);
+}
+
+.tuner-display {
+  padding: 20px;
+  border-radius: var(--radius-md);
+  border: var(--border-w) solid var(--line-strong);
+  background: var(--surface-2);
+  display: grid;
+  gap: 10px;
+  text-align: center;
+}
+.tuner-note {
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -.04em;
+  color: var(--accent);
+}
+.tuner-meta {
+  font-family: var(--mono);
+  font-size: .84rem;
+  color: var(--ink-2);
+}
+.tuner-meter {
+  position: relative;
+  height: 16px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  border: var(--border-w) solid var(--line-strong);
+  overflow: hidden;
+}
+.tuner-center {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--sage);
+  transform: translateX(-50%);
+}
+.tuner-needle {
+  position: absolute;
+  left: 50%;
+  top: 1px;
+  bottom: 1px;
+  width: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  transform: translateX(-50%);
+  transition: left 90ms linear;
+}
+.tuner-needle.is-tuned { background: var(--sage); }
+.tuner-scale-labels {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: .72rem;
+  color: var(--muted);
+}
+.tuner-history { display: grid; gap: 8px; }
+.tuner-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.tuner-pill {
+  font-family: var(--mono);
+  font-size: .78rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  border: var(--border-w) solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+}
+:root[data-theme="contrast"] .chord-pad.is-now,
+:root[data-theme="contrast"] .chord-pad:hover {
+  background: #000000;
+  border-color: #ffeb3b;
+}
+:root[data-theme="contrast"] .ab-loudness-alert {
+  background: #000000;
+  color: #ffeb3b;
+  border-color: #ffeb3b;
+}

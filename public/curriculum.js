@@ -19,6 +19,11 @@ const fuentes = {
   atribucion: recurso("Creative Commons · Atribución 4.0 Internacional", "https://creativecommons.org/licenses/by/4.0/deed.es"),
   licencias: recurso("Creative Commons · Tipos de licencia", "https://creativecommons.org/cc-licenses/"),
   youtube: recurso("YouTube · Cuándo declarar el uso de IA", "https://support.google.com/youtube/answer/14328491?hl=es"),
+  ddex: recurso("DDEX · Estándar internacional de metadatos y créditos IA en música", "https://ddex.net/"),
+  fairlyTrained: recurso("Fairly Trained · Certificación de modelos entrenados con licencia y consentimiento", "https://www.fairlytrained.org/"),
+  usco: recurso("U.S. Copyright Office (2025) · Informes sobre IA, autoría humana y réplicas digitales", "https://www.copyright.gov/ai/"),
+  cisac: recurso("CISAC · Principios globales de transparencia, remuneración y autorización previa frente a la IA", "https://www.cisac.org/"),
+  unimpro: recurso("UNIMPRO Perú · Derechos conexos de productores fonográficos e intérpretes", "https://www.unimpro.org/"),
 };
 
 export const stages = [
@@ -282,7 +287,7 @@ export const lessons = [
     paragraphs: [
       "En una sola pista conviven derechos distintos: la obra musical (letra y composición), la interpretación (quien canta o toca) y el fonograma (la grabación). Esto cobra especial importancia en el Perú cuando circulan remixes virales de huayno, huaylarsh o música urbana: que un audio sea popular en redes no significa que sea libre de derechos.",
       "Para cada sample, loop, banco vocal o pista externa que entre a tu sesión, guarda cuatro datos mínimos: enlace de origen, titular o proveedor, licencia exacta con su versión (por ejemplo CC BY 4.0 o licencia comercial de biblioteca) y si permite obras derivadas y monetización. Si un recurso no tiene origen verificable, déjalo fuera o reemplázalo.",
-      "El marco peruano —Indecopi, la Ley N.º 28131, el artículo 15 del Código Civil y el Reglamento de la Ley N.º 31814 (DS N.º 115-2025-PCM)— refuerza la protección de creadores y el uso responsable de la IA. Recuerda: esta guía orienta buenas prácticas y no sustituye asesoría legal especializada.",
+      "El marco peruano —Indecopi (Decisión Andina 351), la Ley N.º 28131, el artículo 15 del Código Civil, APDAYC, UNIMPRO (derechos conexos de intérpretes y productores) y el DS N.º 115-2025-PCM— coincide con la U.S. Copyright Office (Partes 1 y 2) y CISAC: la autoría pertenece solo a personas humanas y la clonación vocal sin permiso vulnera derechos morales y conexos. Priorizar herramientas certificadas por Fairly Trained o modelos open-source locales (Demucs, UVR5, ACE-Step) reduce riesgos legales.",
     ],
     vsTable: [
       ["Permite mezclar, samplear y remezclar al instante", "Verificas titularidad de obra, interpretación y fonograma"],
@@ -301,7 +306,7 @@ export const lessons = [
     question: "Un amigo envía un loop que encontró en redes y desconoce su procedencia. ¿Qué haces antes de distribuir el tema?",
     options: ["Localizar la fuente y comprobar los permisos aplicables o reemplazar el loop.", "Recortar el loop hasta que dure menos de tres segundos.", "Acreditar al amigo que envió el mensaje."], answer: 0,
     feedback: ["La procedencia y el alcance del permiso permiten decidir si el material puede integrar esa entrega.", "Reducir la duración deja sin resolver el origen y las condiciones de uso.", "Quien reenvía un archivo puede ser una persona distinta de su titular."],
-    resources: [fuentes.indecopi, fuentes.indecopiIa, fuentes.interpretes, fuentes.reglamentoIa, fuentes.atribucion],
+    resources: [fuentes.indecopi, fuentes.indecopiIa, fuentes.interpretes, fuentes.unimpro, fuentes.usco, fuentes.cisac, fuentes.fairlyTrained, fuentes.reglamentoIa, fuentes.atribucion],
   },
   {
     id: "creditos", title: "Transparencia y créditos", stage: "Proteger", step: "transparencia", film: "creditos",
@@ -363,8 +368,8 @@ export const lessons = [
     intro: "Hacer una canción más rápido no garantiza encontrar audiencia: revisa reglas de plataformas y diseña cómo circulará tu obra.",
     paragraphs: [
       "Como señala la investigación sobre industrias creativas del Trabajo Parcial, facilitar la elaboración de una canción no asegura que encuentre público. Hoy convives en streaming con proyectos 100 % virtuales que acumulan millones de reproducciones: tu diferencial como artista emergente está en la transparencia, tu relato y la relación directa con oyentes.",
-      "Antes de enviar tu máster a distribución, congela una versión final y revisa las políticas vigentes de cada canal: YouTube cuenta con un campo específico para declarar contenido alterado o generado con IA, y Deezer implementó detección y etiquetado automático de pistas generadas íntegramente con IA (excluyéndolas de listas editoriales).",
-      "Error frecuente: publicar mientras queda un permiso «en trámite» o sin guardar respaldo de tus sesiones. Marca cualquier punto abierto como «Pendiente» en Antes de publicar, guarda tu ficha PDF fechada junto a tus licencias y comparte el detrás de cámaras de tu proceso humano con tu comunidad.",
+      "Antes de enviar tu máster a distribución, congela una versión final y revisa el estándar global DDEX (que divide la declaración IA en 4 ejes: voces, instrumentación, composición/letra y postproducción/máster) junto a las reglas vigentes de cada plataforma: Spotify soporta créditos DDEX y elimina spam masivo (+75 M de pistas), Apple Music impulsa etiquetas Transparency Tags / Made With AI, Deezer detecta y excluye de playlists y recomendaciones las pistas 100 % IA, y Bandcamp prohíbe estrictamente lanzamientos generados total o sustancialmente con IA.",
+      "Error frecuente: publicar mientras queda un permiso «en trámite» o sin guardar respaldo de tus sesiones. Marca cualquier punto abierto como «Pendiente» en Antes de publicar, usa el Generador DDEX y Semáforo de Plataformas para anticipar restricciones y archiva tu ficha PDF fechada junto a tus licencias.",
     ],
     vsTable: [
       ["Aumenta el volumen de pistas en plataformas", "Te diferencias mostrando tu proceso, sesiones en vivo y comunidad"],
@@ -383,6 +388,6 @@ export const lessons = [
     question: "El checklist está completo salvo un permiso que aún esperas. ¿Qué estado refleja lo que sabes?",
     options: ["Pendiente, con el material afectado y la acción necesaria antes del estreno.", "Autorizado porque ya enviaste la solicitud.", "Resuelto porque exportaste la ficha a PDF."], answer: 0,
     feedback: ["Ese estado mantiene visible la decisión de esperar o sustituir el material.", "Enviar la solicitud deja la respuesta abierta.", "El PDF documenta respuestas. El permiso se obtiene y comprueba por separado."],
-    resources: [fuentes.youtube, fuentes.deezer, fuentes.licencias, fuentes.indecopi, fuentes.apdayc],
+    resources: [fuentes.ddex, fuentes.youtube, fuentes.deezer, fuentes.fairlyTrained, fuentes.usco, fuentes.licencias, fuentes.indecopi, fuentes.apdayc],
   },
 ];

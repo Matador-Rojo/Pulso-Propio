@@ -11,7 +11,7 @@ export const catalog = [
     links: [['Abrir AIVA', 'https://www.aiva.ai/'], ['Planes y condiciones de uso', 'https://www.aiva.ai/about-us']]
   },
   {
-    name: 'Ollama · Qwen2.5 1.5B', category: 'Letras', access: 'Local',
+    name: 'Ollama · Qwen2.5 1.5B', category: 'Letras', access: 'Local', badge: 'Open-Source Local',
     summary: 'Trabaja con un modelo de texto en tu computadora para ensayar variantes de una estrofa.',
     practice: 'Escribe dos versos sobre una esquina que conoces. Pide tres remates de ocho sílabas. Cántalos y conserva el que mejor acomode tu acento.',
     accessNote: 'Ollama se distribuye con licencia MIT. La variante Qwen2.5 de 1,5 mil millones de parámetros usa Apache 2.0. Descarga el modelo para ejecutarlo localmente.',
@@ -35,15 +35,15 @@ export const catalog = [
     links: [['Abrir ACE Studio', 'https://acestudio.ai/']]
   },
   {
-    name: 'Kits AI', category: 'Voces', access: 'Freemium',
+    name: 'Kits AI', category: 'Voces', access: 'Freemium', badge: 'Fairly Trained ✓',
     summary: 'Cambia el timbre de una toma cantada y escucha qué rasgos de la interpretación se conservan.',
     practice: 'Graba una línea propia. Prueba una voz de la biblioteca y escucha la dicción de la última palabra. Anota la toma de origen y el modelo elegido.',
-    accessNote: 'El plan gratuito incluye 15 minutos de conversión al mes y cero minutos de descarga.',
+    accessNote: 'Certificado Fairly Trained (modelos entrenados con catálogos licenciados y compensación a vocalistas). El plan gratuito incluye 15 minutos de conversión al mes y cero minutos de descarga.',
     limit: 'La licencia del modelo regula el resultado. Usa una toma propia o autorizada y comprueba si elegiste una voz de artista o una voz con licencia royalty-free.',
     links: [['Abrir Kits AI', 'https://www.kits.ai/'], ['Planes', 'https://www.kits.ai/pricing'], ['Licencia de biblioteca', 'https://app.kits.ai/static/legal/royalty-free-license.pdf'], ['Licencia de artista', 'https://app.kits.ai/static/legal/artist-model-license.pdf']]
   },
   {
-    name: 'Basic Pitch', category: 'Melodía', access: 'Código abierto',
+    name: 'Basic Pitch', category: 'Melodía', access: 'Código abierto', badge: 'Open-Source Local',
     summary: 'Convierte un tarareo o una toma instrumental en notas MIDI editables.',
     practice: 'Tararea cuatro compases y escucha el MIDI con otro instrumento. Contrasta cada nota con la grabación, especialmente donde hayas deslizado la voz.',
     accessNote: 'Spotify ofrece una demostración web gratuita y una biblioteca Python bajo Apache 2.0.',
@@ -99,7 +99,7 @@ export const catalog = [
     links: [['Abrir BandLab Mastering', 'https://www.bandlab.com/mastering'], ['Ajustes y planes', 'https://help.bandlab.com/hc/en-us/articles/360001374513-Using-BandLab-Mastering-on-your-songs']]
   },
   {
-    name: 'LANDR Mastering', category: 'Masterización', access: 'Freemium',
+    name: 'LANDR Mastering', category: 'Masterización', access: 'Freemium', badge: 'Fair Trade AI',
     summary: 'Masterización asistida por IA con ajuste de intensidad y comparación de perfiles (Warm, Balanced, Open).',
     practice: 'Escucha la vista previa en audífonos y en el parlante del celular bajando el volumen del máster hasta igualar tu mezcla antes de decidir.',
     accessNote: 'Permite vistas previas gratuitas; las descargas en WAV/HD y funciones de revisión requieren pago por pista o suscripción.',
@@ -123,12 +123,44 @@ export const catalog = [
     links: [['Abrir Adobe Podcast', 'https://podcast.adobe.com/'], ['Comparar planes', 'https://podcast.adobe.com/en/plans']]
   },
   {
-    name: 'MusicGen', category: 'Composición', access: 'Modelo local',
+    name: 'MusicGen', category: 'Composición', access: 'Modelo local', badge: 'Open-Source Local',
     summary: 'Estudia cómo una descripción de ritmo, instrumentación o una melodía de referencia condiciona la generación.',
     practice: 'Cambia solo una instrucción de timbre entre dos ejemplos. Escucha si también cambió la densidad rítmica y documenta ambas diferencias.',
     accessNote: 'El código de AudioCraft usa MIT. Meta publica los pesos de MusicGen bajo CC BY-NC 4.0 para uso no comercial.',
     limit: 'La instalación necesita modelos y recursos de cómputo adicionales. Distingue en tus créditos el código, el modelo y cualquier melodía que hayas aportado.',
     links: [['Ficha oficial del modelo', 'https://github.com/facebookresearch/audiocraft/blob/main/model_cards/MUSICGEN_MODEL_CARD.md'], ['Proyecto AudioCraft', 'https://github.com/facebookresearch/audiocraft']]
+  },
+  {
+    name: 'ACE-Step 1.5', category: 'Canciones completas', access: 'Código abierto', badge: 'Open-Source Local',
+    summary: 'Modelo fundacional open-source (MIT) que genera y edita canciones completas localmente, convierte voz a acompañamiento y admite edición por secciones.',
+    practice: 'Graba un boceto vocal propio y prueba el modo vocal-to-BGM para explorar dos arreglos posibles antes de grabar tu banda real.',
+    accessNote: 'Distribuido bajo licencia MIT para uso comercial, ejecutable en equipos locales (incluso <4 GB VRAM con offload) sin suscripción mensual.',
+    limit: 'Aunque la licencia MIT habilita uso comercial, registra siempre qué parte escribiste e interpretaste tú y declara su uso en metadatos DDEX si conservas audio generado.',
+    links: [['Repositorio oficial ACE-Step', 'https://github.com/ace-step/ACE-Step']]
+  },
+  {
+    name: 'Demucs (Meta)', category: 'Producción', access: 'Código abierto', badge: 'Open-Source Local',
+    summary: 'Estándar open-source gratuito (MIT) para separar cualquier grabación en 4 stems locales (voz, batería, bajo y otros) sin límites mensuales.',
+    practice: 'Separa una grabación de ensayo de tu propia banda en 4 pistas para aislar el bajo o el cajón y estudiar el balance de frecuencias en WaveSurfer.',
+    accessNote: '100 % gratuito y local bajo licencia MIT (vía Python o interfaces de escritorio). No sube tus maquetas inéditas a servidores externos.',
+    limit: 'Revisa artefactos metálicos en frecuencias agudas y utiliza únicamente grabaciones propias o con permiso expreso de sus titulares.',
+    links: [['Repositorio oficial Demucs', 'https://github.com/facebookresearch/demucs']]
+  },
+  {
+    name: 'UVR5 (Ultimate Vocal Remover)', category: 'Producción', access: 'Código abierto', badge: 'Open-Source Local',
+    summary: 'Aplicación gratuita de escritorio con modelos especializados para aislar voces, quitar eco de cuarto y remover ruido sin pagar suscripción.',
+    practice: 'Aplica un modelo De-Reverb suave sobre una toma grabada en sala viva y compárala al mismo volumen en el Comparador A/B de Pulso Propio.',
+    accessNote: 'Software libre bajo licencia MIT que ejecuta localmente arquitecturas Demucs y MDX-Net en Windows, macOS y Linux.',
+    limit: 'Evita sobreprocesar las respiraciones y consonantes: muchas veces mezclar 70 % toma limpia + 30 % original suena más natural.',
+    links: [['Repositorio oficial UVR5', 'https://github.com/Anjok07/ultimatevocalremovergui']]
+  },
+  {
+    name: 'Beatoven.ai', category: 'Composición', access: 'Freemium', badge: 'Fairly Trained ✓',
+    summary: 'Generador musical certificado por Fairly Trained orientado a bases emocionales y bandas sonoras con catálogo entrenado bajo consentimiento.',
+    practice: 'Genera una atmósfera instrumental por emociones para una introducción escénica o video musical y verifica la descarga de su licencia comercial.',
+    accessNote: 'Certificado por Fairly Trained (acuerdos de compensación con músicos colaboradores). Ofrece pruebas gratuitas y licencias comerciales descargables.',
+    limit: 'Adecuado para fondos y maquetas licenciadas; si buscas sello autoral en un sencillo, úsalo solo como referencia o capa secundaria acreditada.',
+    links: [['Abrir Beatoven.ai', 'https://www.beatoven.ai/'], ['Certificación Fairly Trained', 'https://www.fairlytrained.org/']]
   }
 ];
 
@@ -156,7 +188,10 @@ function toolDetails(item) {
   const details = node('details', 'catalog-record');
   const summary = node('summary', 'catalog-summary');
   const title = node('span', 'catalog-identity');
-  title.append(node('span', 'catalog-name', item.name), node('span', 'catalog-description', item.summary));
+  const nameRow = node('span', 'catalog-name-row');
+  nameRow.append(node('span', 'catalog-name', item.name));
+  if (item.badge) nameRow.append(node('span', 'catalog-badge', item.badge));
+  title.append(nameRow, node('span', 'catalog-description', item.summary));
   const indicator = node('span', 'catalog-toggle', '+');
   indicator.setAttribute('aria-hidden', 'true');
   summary.append(title, node('span', 'catalog-meta', item.category), node('span', 'catalog-access', item.access), indicator);
@@ -184,15 +219,22 @@ export function renderCatalog() {
   const page = node('section', 'catalog-page');
   const header = node('header', 'catalog-header');
   header.append(
-    node('p', 'eyebrow', '16 herramientas documentadas · 2025–2026'),
+    node('p', 'eyebrow', `${catalog.length} herramientas documentadas · 2025–2026`),
     node('h1', '', 'Catálogo de herramientas'),
-    node('p', '', 'Elige una etapa de tu canción (letras, melodía, voces, canciones completas, separación o masterización). Abre cada ficha para probar una idea y revisar sus condiciones comerciales.')
+    node('p', '', 'Elige una etapa de tu canción (letras, melodía, voces, canciones completas, separación o masterización). Incluye herramientas Open-Source locales sin suscripción e insignias Fairly Trained.')
   );
   const filters = node('div', 'catalog-filters');
   const searchLabel = node('label', 'catalog-field');
   const search = node('input');
   search.type = 'search';
-  search.placeholder = 'Voz, MIDI, Suno, Udio, Synthesizer…';
+  search.placeholder = 'Demucs, ACE-Step, Fairly Trained, Suno, MIDI…';
+  try {
+    const prefill = sessionStorage.getItem('pulso-propio:catalog-query');
+    if (prefill) {
+      search.value = prefill;
+      sessionStorage.removeItem('pulso-propio:catalog-query');
+    }
+  } catch {}
   searchLabel.append(node('span', '', 'Buscar herramienta'), search);
   const unique = (field) => [...new Set(catalog.map(item => item[field]))].sort((a, b) => a.localeCompare(b, 'es'));
   const category = filterSelect('Etapa musical', 'Todas las etapas', unique('category'));
@@ -200,6 +242,28 @@ export function renderCatalog() {
   const reset = node('button', 'catalog-reset', 'Limpiar filtros');
   reset.type = 'button';
   filters.append(searchLabel, category.control, access.control, reset);
+
+  let badgeFilter = '';
+  const quickBadges = node('div', 'catalog-quick-badges');
+  quickBadges.setAttribute('role', 'group');
+  quickBadges.setAttribute('aria-label', 'Filtros rápidos éticos y open-source');
+  const badgeButtons = [];
+  for (const [val, label] of [
+    ['', 'Todas (20)'],
+    ['Fairly', 'Fairly Trained / Fair Trade'],
+    ['Open-Source', 'Open-Source local (gratis)'],
+  ]) {
+    const b = node('button', 'catalog-pill', label);
+    b.type = 'button';
+    b.setAttribute('aria-pressed', String(val === ''));
+    b.addEventListener('click', () => {
+      badgeFilter = val;
+      badgeButtons.forEach(([v, elBtn]) => elBtn.setAttribute('aria-pressed', String(v === badgeFilter)));
+      update();
+    });
+    badgeButtons.push([val, b]);
+    quickBadges.append(b);
+  }
   const status = node('p', 'catalog-status');
   status.setAttribute('role', 'status');
   const results = node('div', 'catalog-list');
@@ -230,11 +294,12 @@ export function renderCatalog() {
     const byDropdown = catalog.filter(item =>
       (!category.select.value || item.category === category.select.value)
       && (!access.select.value || item.access === access.select.value)
+      && (!badgeFilter || (item.badge && item.badge.includes(badgeFilter)))
     );
     let matches = byDropdown;
     if (term) {
       const exact = byDropdown.filter((item) =>
-        normalized([item.name, item.category, item.access, item.summary, item.practice, item.limit].join(' ')).includes(term)
+        normalized([item.name, item.category, item.access, item.badge || '', item.summary, item.practice, item.limit].join(' ')).includes(term)
       );
       if (exact.length > 0) {
         matches = exact;
@@ -243,21 +308,23 @@ export function renderCatalog() {
         matches = fuse.search(term).map((r) => r.item.item).filter((item) => allowed.has(item));
       }
     }
-    status.textContent = matches.length + (matches.length === 1 ? ' herramienta' : ' herramientas') + (term && !catalog.some(i => normalized([i.name, i.category, i.summary].join(' ')).includes(term)) && matches.length ? ' (coincidencia aproximada)' : '');
-    reset.disabled = !search.value && !category.select.value && !access.select.value;
+    status.textContent = matches.length + (matches.length === 1 ? ' herramienta' : ' herramientas') + (term && !catalog.some(i => normalized([i.name, i.category, i.summary, i.badge || ''].join(' ')).includes(term)) && matches.length ? ' (coincidencia aproximada)' : '');
+    reset.disabled = !search.value && !category.select.value && !access.select.value && !badgeFilter;
     results.replaceChildren(...matches.map(toolDetails));
     if (!matches.length) results.append(node('p', 'catalog-empty', 'No encontramos una herramienta con esos filtros. Prueba con otra etapa o limpia la búsqueda.'));
   }
   reset.addEventListener('click', () => {
     search.value = category.select.value = access.select.value = '';
+    badgeFilter = '';
+    badgeButtons.forEach(([v, elBtn]) => elBtn.setAttribute('aria-pressed', String(v === '')));
     update();
     search.focus();
   });
   search.addEventListener('input', update);
   category.select.addEventListener('change', update);
   access.select.addEventListener('change', update);
-  const source = node('p', 'catalog-source', 'Condiciones revisadas en noviembre de 2026. Confirma siempre el plan y la licencia vigente en la fuente oficial antes de publicar.');
-  page.append(header, filters, status, results, source);
+  const source = node('p', 'catalog-source', 'Condiciones revisadas en diciembre de 2026 (incluye herramientas MIT/Apache locales y certificación Fairly Trained). Confirma siempre el plan y la licencia vigente en la fuente oficial antes de publicar.');
+  page.append(header, filters, quickBadges, status, results, source);
   update();
   return page;
 }

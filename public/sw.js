@@ -1,8 +1,9 @@
-const CACHE_NAME = "pulso-propio-shell-v10";
+const CACHE_NAME = "pulso-propio-shell-v11";
 const PRECACHE = [
   "/",
   "/index.html",
   "/vendor/plyr.css",
+  "/vendor/driver.css",
   "/styles.css",
   "/guide.css",
   "/studio.css",
@@ -12,11 +13,13 @@ const PRECACHE = [
   "/community.css",
   "/admin.css",
   "/app.js",
+  "/palette.js",
   "/curriculum.js",
   "/cases.js",
   "/guide.js",
   "/studio.js",
   "/lab-tools.js",
+  "/harmony-tuner.js",
   "/gallery.js",
   "/catalog.js",
   "/checklist.js",
@@ -27,6 +30,9 @@ const PRECACHE = [
   "/vendor/plyr.min.mjs",
   "/vendor/plyr.svg",
   "/vendor/wavesurfer.esm.js",
+  "/vendor/tonal.mjs",
+  "/vendor/pitchy.mjs",
+  "/vendor/driver.mjs",
   "/media/films.js",
   "/assets/pulso.svg",
   "/manifest.webmanifest"

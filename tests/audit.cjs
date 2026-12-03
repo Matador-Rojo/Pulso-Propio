@@ -16,6 +16,7 @@ const ROUTES = [
   "laboratorio/letras",
   "laboratorio/semaforo",
   "laboratorio/creditos",
+  "laboratorio/armonia",
   "videos",
   "videos/circulacion",
   "casos",

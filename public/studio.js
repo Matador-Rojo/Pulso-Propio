@@ -7,6 +7,7 @@ import {
   renderWaveSurferComparator,
   renderLyricsPromptWorkshop,
 } from "./lab-tools.js";
+import { renderHarmonyAndTuner } from "./harmony-tuner.js";
 
 // ==================== DATA: MINI-DAW 16-STEP MULTITRACK ====================
 const SCALES = {
@@ -85,7 +86,7 @@ const AI_SATURATED_PATTERN = {
 const DAW_PRESETS = [
   {
     id: "andino",
-    label: "Respiro andino",
+    label: "Huayno andino",
     data: {
       scale: "andino",
       bpm: 94,
@@ -101,8 +102,25 @@ const DAW_PRESETS = [
     },
   },
   {
+    id: "festejo",
+    label: "Festejo criollo",
+    data: {
+      scale: "menor",
+      bpm: 112,
+      timbre: "pluck",
+      balance: 58,
+      brightness: 5400,
+      swing: 22,
+      echo: 16,
+      melody: [4, -1, 3, 2, -1, 1, -1, 2, 3, -1, 5, -1, 4, 3, -1, -1],
+      bass:   [1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0],
+      kick:   [1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0],
+      snare:  [0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0],
+    },
+  },
+  {
     id: "cumbia",
-    label: "Cumbia con aire",
+    label: "Cumbia psicodélica",
     data: {
       scale: "cumbia",
       bpm: 98,
@@ -110,7 +128,7 @@ const DAW_PRESETS = [
       balance: 64,
       brightness: 5200,
       swing: 16,
-      echo: 20,
+      echo: 32,
       melody: [5, -1, 4, -1, 2, 1, 2, -1, 3, -1, 4, -1, 5, -1, -1, -1],
       bass:   [1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 0],
       kick:   [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
@@ -118,16 +136,33 @@ const DAW_PRESETS = [
     },
   },
   {
+    id: "indie",
+    label: "Indie limeño",
+    data: {
+      scale: "menor",
+      bpm: 102,
+      timbre: "bell",
+      balance: 70,
+      brightness: 3800,
+      swing: 8,
+      echo: 36,
+      melody: [1, -1, 2, -1, 3, 2, -1, 0, 1, -1, -1, 2, 3, -1, -1, -1],
+      bass:   [1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+      kick:   [1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0],
+      snare:  [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+    },
+  },
+  {
     id: "nocturno",
-    label: "Sinte nocturno",
+    label: "Lo-fi nocturno",
     data: {
       scale: "dorica",
-      bpm: 86,
+      bpm: 84,
       timbre: "synth",
       balance: 74,
-      brightness: 2600,
-      swing: 10,
-      echo: 42,
+      brightness: 2400,
+      swing: 18,
+      echo: 44,
       melody: [2, -1, -1, 1, 0, -1, 2, -1, 3, -1, 4, -1, 5, -1, -1, -1],
       bass:   [1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0],
       kick:   [1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0],
@@ -662,10 +697,26 @@ function normalizeDawMix(raw) {
 function renderConsoleTab(ctx, shared) {
   const mix = normalizeDawMix(ctx.state.studioMix);
   const mute = { melody: false, bass: false, drums: false };
+  const undoStack = [];
   let playingMode = null; // null | "user" | "ai"
   let stepIndex = 0;
   let timer = 0;
   let tapTimes = [];
+
+  function snapshotMix() {
+    return {
+      ...mix,
+      melody: [...mix.melody],
+      bass: [...mix.bass],
+      kick: [...mix.kick],
+      snare: [...mix.snare],
+    };
+  }
+  function pushUndo() {
+    undoStack.push(snapshotMix());
+    if (undoStack.length > 25) undoStack.shift();
+    if (typeof undoBtn !== "undefined") undoBtn.disabled = undoStack.length === 0;
+  }
 
   const layout = el("div", "daw-layout");
   const deck = el("section", "studio-deck daw-deck");
@@ -770,6 +821,7 @@ function renderConsoleTab(ctx, shared) {
         pad.setAttribute("aria-pressed", String(active));
         pad.setAttribute("aria-label", `Paso ${s + 1}, nota ${notes[r].name}`);
         pad.addEventListener("click", () => {
+          pushUndo();
           mix.melody[s] = mix.melody[s] === r ? -1 : r;
           if (mix.melody[s] === r) {
             shared.ensureEngine().then((eng) => {
@@ -812,6 +864,7 @@ function renderConsoleTab(ctx, shared) {
         pad.setAttribute("aria-pressed", String(active));
         pad.setAttribute("aria-label", `Paso ${s + 1}, ${def.name}`);
         pad.addEventListener("click", () => {
+          pushUndo();
           mix[def.key][s] = mix[def.key][s] ? 0 : 1;
           if (mix[def.key][s]) {
             shared.ensureEngine().then((eng) => def.preview(eng)).catch(() => {});
@@ -828,7 +881,17 @@ function renderConsoleTab(ctx, shared) {
   const actions = el("div", "studio-actions daw-actions");
   const playUserBtn = button("▶ Escuchar mi versión", () => togglePlay("user"), "studio-button studio-primary");
   const playAiBtn = button("⚡ Comparar loop IA (saturado)", () => togglePlay("ai"), "studio-button");
+  const undoBtn = button("↶ Deshacer", () => {
+    const prev = undoStack.pop();
+    if (!prev) return;
+    Object.assign(mix, normalizeDawMix(prev));
+    undoBtn.disabled = undoStack.length === 0;
+    persistAndSync();
+    status.textContent = "Último cambio deshecho (Ctrl + Z).";
+  }, "studio-button");
+  undoBtn.disabled = true;
   const randBtn = button("🎲 Variar motivo", () => {
+    pushUndo();
     for (let s = 0; s < 16; s++) {
       mix.melody[s] = (s === 13 || s === 14 || s === 15 || Math.random() < 0.35) ? -1 : Math.floor(Math.random() * 6);
     }
@@ -836,6 +899,7 @@ function renderConsoleTab(ctx, shared) {
     status.textContent = "Nuevo motivo generado dejando aire al cierre. Edita las celdas que prefieras.";
   }, "studio-button");
   const clearBtn = button("Limpiar", () => {
+    pushUndo();
     mix.melody.fill(-1);
     mix.bass.fill(0);
     mix.kick.fill(0);
@@ -845,6 +909,7 @@ function renderConsoleTab(ctx, shared) {
   }, "studio-button");
   const exportMidiBtn = button("⬇ Exportar .MIDI", () => {
     exportMidiFromMix(mix, SCALES);
+    ctx.completeMission?.("daw", "Boceto .MIDI exportado en el Mini-DAW");
     status.textContent = `Archivo MIDI exportado (${SCALES[mix.scale].label} · ${mix.bpm} BPM). Arrástralo a BandLab, FL Studio o Ableton.`;
   }, "studio-button");
   const exportWavBtn = button("⬇ Exportar .WAV", async () => {
@@ -852,6 +917,7 @@ function renderConsoleTab(ctx, shared) {
     status.textContent = "Renderizando archivo WAV estéreo en tu navegador…";
     try {
       await exportWavFromMix(mix, SCALES, mute, playVoiceNote, playBassNote, playDrumHit);
+      ctx.completeMission?.("daw", "Maqueta .WAV exportada en el Mini-DAW");
       status.textContent = "Archivo WAV descargado listo para escuchar o usar como maqueta.";
     } catch {
       status.textContent = "No se pudo exportar el WAV en este navegador.";
@@ -859,23 +925,98 @@ function renderConsoleTab(ctx, shared) {
       exportWavBtn.disabled = false;
     }
   }, "studio-button");
-  actions.append(playUserBtn, playAiBtn, randBtn, clearBtn, exportMidiBtn, exportWavBtn);
+  actions.append(playUserBtn, playAiBtn, undoBtn, randBtn, clearBtn, exportMidiBtn, exportWavBtn);
 
-  // Preset strip
+  // Preset strip (5 Peruvian/Latin presets + AI saturated comparison)
   const presetBar = el("div", "studio-presets");
   presetBar.append(el("span", "studio-presets-label", "Plantillas:"));
   for (const preset of DAW_PRESETS) {
     presetBar.append(button(preset.label, () => {
+      pushUndo();
       Object.assign(mix, normalizeDawMix(preset.data));
       persistAndSync();
       status.textContent = `Plantilla «${preset.label}» cargada. Modifica notas o silencio para dejar tu firma.`;
     }, "studio-chip"));
   }
 
+  // Local Vocal/Hum Scratch Recorder (100 % local MediaRecorder, zero upload)
+  const voiceBar = el("div", "daw-voice-bar");
+  const recBtn = button("🎙 Grabar tarareo / voz local", toggleVoiceRec, "studio-chip");
+  recBtn.setAttribute("aria-pressed", "false");
+  const voiceHint = el("span", "daw-voice-hint", "Atajos: Espacio (play/pausa) · Ctrl+Z (deshacer) · M (mute melodía). Tu voz queda solo en este navegador.");
+  const voicePlayer = el("audio", "daw-voice-audio");
+  voicePlayer.controls = true;
+  voicePlayer.hidden = true;
+  voiceBar.append(recBtn, voiceHint, voicePlayer);
+
+  let mediaRec = null;
+  let recStream = null;
+  let recChunks = [];
+  let recUrl = null;
+
+  async function toggleVoiceRec() {
+    if (mediaRec && mediaRec.state === "recording") {
+      mediaRec.stop();
+      return;
+    }
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+      status.textContent = "Este navegador no permite grabación local con MediaRecorder.";
+      return;
+    }
+    try {
+      recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      recChunks = [];
+      mediaRec = new MediaRecorder(recStream);
+      mediaRec.ondataavailable = (e) => { if (e.data.size > 0) recChunks.push(e.data); };
+      mediaRec.onstop = () => {
+        if (recStream) { recStream.getTracks().forEach((t) => t.stop()); recStream = null; }
+        recBtn.textContent = "🎙 Grabar tarareo / voz local";
+        recBtn.setAttribute("aria-pressed", "false");
+        if (recChunks.length) {
+          if (recUrl) URL.revokeObjectURL(recUrl);
+          const blob = new Blob(recChunks, { type: mediaRec.mimeType || "audio/webm" });
+          recUrl = URL.createObjectURL(blob);
+          voicePlayer.src = recUrl;
+          voicePlayer.hidden = false;
+          status.textContent = "Idea vocal grabada localmente. Reprodúcela arriba sobre tu loop o descárgala desde el control de audio.";
+          ctx.completeMission?.("daw", "Idea vocal grabada localmente en Mini-DAW");
+        }
+      };
+      mediaRec.start();
+      recBtn.textContent = "■ Detener grabación";
+      recBtn.setAttribute("aria-pressed", "true");
+      status.textContent = "Grabando tu voz o tarareo localmente… pulsa «Detener grabación» al terminar.";
+    } catch {
+      status.textContent = "No se concedió permiso al micrófono para grabar tu boceto vocal.";
+    }
+  }
+
+  const onKeyDown = (e) => {
+    const tag = (document.activeElement?.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "textarea" || tag === "select" || document.querySelector("dialog[open]")) return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+      if (undoStack.length) { e.preventDefault(); undoBtn.click(); }
+    } else if (e.code === "Space" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      togglePlay(playingMode || "user");
+    } else if (e.key.toLowerCase() === "m" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      mute.melody = !mute.melody;
+      buildGrid();
+      status.textContent = mute.melody ? "Melodía silenciada (tecla M)." : "Melodía activa (tecla M).";
+    }
+  };
+  document.addEventListener("keydown", onKeyDown);
+  shared.onCleanup(() => {
+    document.removeEventListener("keydown", onKeyDown);
+    if (mediaRec && mediaRec.state === "recording") { try { mediaRec.stop(); } catch {} }
+    if (recStream) recStream.getTracks().forEach((t) => t.stop());
+    if (recUrl) URL.revokeObjectURL(recUrl);
+  });
+
   const status = el("p", "studio-status", "Haz clic en el piano roll o en el cajón para construir tu arreglo de 16 pasos.");
   status.setAttribute("role", "status");
 
-  deck.append(deckHead, titleRow, meterRow, scaleBar, scrollBox, actions, presetBar, status);
+  deck.append(deckHead, titleRow, meterRow, scaleBar, scrollBox, actions, presetBar, voiceBar, status);
 
   // ==================== RIGHT CONTROLS PANEL (FIRST <select> = TIMBRE!) ====================
   const controls = el("aside", "studio-controls");
@@ -1250,7 +1391,7 @@ function renderBlindEarTab(shared) {
 }
 
 // ==================== GAME 03: INSPECTOR DE ESTRENOS (ESTILO PAPERS, PLEASE) ====================
-function renderTrafficLightTab(shared) {
+function renderTrafficLightTab(shared, ctx) {
   const wrap = el("div", "game-stage");
   let idx = 0;
   let lives = 3;
@@ -1371,6 +1512,7 @@ function renderTrafficLightTab(shared) {
         if (ok) {
           streak++;
           score += 120 + (streak > 1 ? 30 : 0);
+          ctx?.completeMission?.("auditoria", "Expediente auditado en Inspector de Estrenos");
           setTimeout(() => playSfx(shared, "ok"), 130);
         } else {
           streak = 0;
@@ -1398,7 +1540,7 @@ function renderTrafficLightTab(shared) {
 }
 
 // ==================== GAME 04: MESA DE CRÉDITOS (DRAG & DROP DE 4 PISTAS) ====================
-function renderCreditsTab(shared) {
+function renderCreditsTab(shared, ctx) {
   const wrap = el("div", "game-stage");
   let boardIdx = 0;
   let totalScore = 0;
@@ -1605,6 +1747,7 @@ function renderCreditsTab(shared) {
         : `Resultado: ${okCount}/4 canales verificables (+${earned} pts). Revisa las pistas marcadas en rojo arriba para ver qué ficha era imprecisa o engañosa.`;
       feedback.hidden = false;
       nextBtn.hidden = false;
+      if (okCount === 4) ctx?.completeMission?.("auditoria", "Mesa de Créditos verificada (4/4)");
       hud.lastChild.textContent = `Puntos ${totalScore}`;
       syncBoard();
     }
@@ -1627,21 +1770,22 @@ function renderCreditsTab(shared) {
 export function renderLab(ctx, subroute) {
   const page = el("section", "page studio-page");
   const tabs = [
-    ["consola", "01 · Estudio Multipista", "Mini-DAW · MIDI / WAV"],
-    ["oido", "02 · Oído y A/B WaveSurfer", "Arcade + Tus audios"],
-    ["letras", "03 · Letras y Prompts", "Sílabas y metatags"],
+    ["consola", "01 · Estudio Multipista", "Mini-DAW · 5 presets · MIDI/WAV"],
+    ["oido", "02 · Oído y A/B WaveSurfer", "LUFS / BPM + Demos + Arcade"],
+    ["letras", "03 · Letras y Prompts", "Sílabas, metatags y ROCEF"],
     ["semaforo", "04 · Inspector de Estrenos", "Audita sobres y sella"],
     ["creditos", "05 · Mesa de Créditos", "Juego Drag & Drop"],
+    ["armonia", "06 · Armonía y Afinador", "Acordes Tonal + Pitchy vocal"],
   ];
   const activeTab = tabs.some(([id]) => id === subroute) ? subroute : "consola";
 
   page.append(header(
-    "Laboratorio interactivo · 5 estaciones conectadas a las 5 etapas",
+    "Laboratorio interactivo · 6 estaciones conectadas a tu producción",
     "Laboratorio musical",
-    "Aprende haciendo en las cinco etapas reales: compone y exporta MIDI/WAV, compara tus stems o masters A/B con WaveSurfer.js, mide sílabas y metatags vocales, audita permisos con sellos físicos y arma créditos arrastrando fichas."
+    "Aprende haciendo en seis estaciones reales: compone en el Mini-DAW con presets peruanos y voz local, audita LUFS/dinámica en WaveSurfer.js, mide sílabas y prompts ROCEF, practica permisos y créditos, y explora acordes con Tonal.js + afinador vocal Pitchy."
   ));
 
-  const tabNav = el("nav", "studio-tabs studio-tabs-5");
+  const tabNav = el("nav", "studio-tabs studio-tabs-6");
   tabNav.setAttribute("aria-label", "Juegos y herramientas del laboratorio");
   for (const [id, title, sub] of tabs) {
     const a = link("", id === "consola" ? "#/laboratorio" : "#/laboratorio/" + id, "studio-tab");
@@ -1685,9 +1829,11 @@ export function renderLab(ctx, subroute) {
   } else if (activeTab === "letras") {
     page.append(renderLyricsPromptWorkshop(ctx));
   } else if (activeTab === "semaforo") {
-    page.append(renderTrafficLightTab(shared));
+    page.append(renderTrafficLightTab(shared, ctx));
   } else if (activeTab === "creditos") {
-    page.append(renderCreditsTab(shared));
+    page.append(renderCreditsTab(shared, ctx));
+  } else if (activeTab === "armonia") {
+    page.append(renderHarmonyAndTuner(ctx, shared));
   } else {
     page.append(renderConsoleTab(ctx, shared));
   }

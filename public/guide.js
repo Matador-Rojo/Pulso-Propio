@@ -101,25 +101,25 @@ function guideIndex(ctx) {
   const insightGrid = element("div", "guide-insight-grid");
   for (const [stat, title, body, href, cta] of [
     [
-      "+70 %",
+      "78 %–87 %",
       "Priorizan IA asistiva (stems, limpieza y máster)",
-      "Según encuestas de Ditto Music, Sonarworks y LANDR, la mayoría de artistas independientes usa IA para separar pistas, limpiar ruido vocal, masterizar y destrabar ideas — no para reemplazar su composición.",
+      "Según informes 2025–2026 (Ditto Music, Sonarworks, LANDR y Moises), el 79 % usa IA para mezcla/máster y más del 71 % para separar stems o limpiar ruido vocal — sin ceder su composición ni su voz.",
       "#/laboratorio/oido",
-      "Comparar tus audios A/B con WaveSurfer →",
+      "Comparar audios A/B con medidor LUFS →",
     ],
     [
-      "Letra y voz",
-      "Cuidan su acento usando sílabas y metatags",
-      "La escritura y la voz son las áreas más personales: antes de generar guías en Suno, Udio o Synthesizer V, conviene medir sílabas y dirigir cada sección con etiquetas claras ([Verse], [Chorus], timbre vocal).",
-      "#/laboratorio/letras",
-      "Abrir Taller de Letras y Prompts →",
+      "Acordes y voz",
+      "Cuidan armonía, sílabas y acento propio",
+      "Antes de pedir guías a Suno, Udio o ACE-Step, conviene definir tonalidad, progresión y métrica en español con metatags claros ([Verse], [Chorus]) o afinar tu voz en vivo.",
+      "#/laboratorio/armonia",
+      "Abrir Armonía (Tonal) y Afinador →",
     ],
     [
-      "+80 %",
-      "Del público exige transparencia y créditos claros",
-      "Estudios de Deezer y UMG muestran que la audiencia pide distinguir pistas asistidas de pistas automatizadas. Declarar tu aporte humano y exportar tu ficha PDF respalda tu firma.",
+      "DDEX +80 %",
+      "Transparencia por plataforma (Spotify, Apple, Deezer, Bandcamp)",
+      "Más del 80 % del público exige créditos claros y el estándar DDEX ya divide el uso de IA en 4 ejes. Declarar tu aporte humano y revisar reglas por plataforma protege tus lanzamientos.",
       "#/checklist",
-      "Armar mi ficha PDF de lanzamiento →",
+      "Abrir Generador DDEX y Ficha PDF →",
     ],
   ]) {
     const c = element("article", "guide-insight-card");
@@ -213,10 +213,10 @@ function guideIndex(ctx) {
   const labCopy = element("div");
   labCopy.append(
     element("p", "eyebrow", "Aprender haciendo"),
-    element("h2", "", "Conecta cada etapa con el Laboratorio"),
-    element("p", "", "Pon a prueba lo leído con la Consola de Arreglo, el juego Oído a Ciegas, el Semáforo de Derechos y el Taller de Créditos.")
+    element("h2", "", "Conecta cada etapa con el Laboratorio (6 estaciones)"),
+    element("p", "", "Pon a prueba lo leído con el Estudio Multipista, WaveSurfer A/B con medidor LUFS, Letras y Prompts, Inspector de Estrenos, Mesa de Créditos y el Explorador Armónico con Afinador vocal.")
   );
-  labBanner.append(labCopy, anchor("#/laboratorio", "Abrir Laboratorio y dinámicas →", "button"));
+  labBanner.append(labCopy, anchor("#/laboratorio", "Abrir Laboratorio (6 estaciones) →", "button"));
   page.append(labBanner);
 
   // Sober scope/legal note
@@ -406,7 +406,9 @@ async function loadEditorial(container, lead, id) {
 
 function resources(lesson) {
   const section = element("section", "guide-resources");
-  section.append(element("h2", "", "Fuentes y referencias verificables"));
+  section.id = "sec-fuentes";
+  const details = element("details", "guide-collapse");
+  const summary = element("summary", "", `Fuentes y referencias verificables (${lesson.resources.length})`);
   const list = element("ul");
   for (const source of lesson.resources) {
     const item = element("li");
@@ -416,7 +418,8 @@ function resources(lesson) {
     item.append(link);
     list.append(item);
   }
-  section.append(list);
+  details.append(summary, list);
+  section.append(details);
   return section;
 }
 
@@ -441,16 +444,20 @@ export function renderGuide(ctx, id) {
 
   const layout = element("div", "guide-layout");
   const copy = element("div", "guide-copy");
-  for (const paragraph of lesson.paragraphs) copy.append(element("p", "guide-body", paragraph));
+  const tocItems = [["sec-lectura", "Lectura"]];
+  const readingWrap = element("div", "guide-reading");
+  readingWrap.id = "sec-lectura";
+  for (const paragraph of lesson.paragraphs) readingWrap.append(element("p", "guide-body", paragraph));
+  copy.append(readingWrap);
 
   const vsBlock = vsComparison(lesson);
-  if (vsBlock) copy.append(vsBlock);
+  if (vsBlock) { vsBlock.id = "sec-vs"; tocItems.push(["sec-vs", "IA vs. Tú"]); copy.append(vsBlock); }
 
   const promptBlock = promptExample(lesson);
-  if (promptBlock) copy.append(promptBlock);
+  if (promptBlock) { promptBlock.id = "sec-prompt"; tocItems.push(["sec-prompt", "Prompt ROCEF"]); copy.append(promptBlock); }
 
   const videoBlock = embeddedFilm(lesson.film);
-  if (videoBlock) copy.append(videoBlock);
+  if (videoBlock) { videoBlock.id = "sec-video"; tocItems.push(["sec-video", "Video"]); copy.append(videoBlock); }
 
   const checks = decisionChecklist(lesson);
   if (checks) copy.append(checks);
@@ -469,13 +476,26 @@ export function renderGuide(ctx, id) {
   example.append(element("h2", "", "En el estudio"), element("p", "", lesson.example));
 
   const quiz = element("section", "guide-case");
+  quiz.id = "sec-decide";
+  tocItems.push(["sec-decide", "Decide"]);
   quiz.append(element("h2", "", "Decide en este caso"), activity(ctx, lesson));
 
   const note = element("aside", "guide-editor-note");
   note.hidden = true;
   void loadEditorial(note, page.querySelector(".guide-lead"), id);
 
+  tocItems.push(["sec-fuentes", "Fuentes"]);
   copy.append(example, lessonTask(ctx, lesson), quiz, note, resources(lesson));
+
+  const toc = element("nav", "guide-toc");
+  toc.setAttribute("aria-label", "Saltar a sección de la lección");
+  for (const [secId, label] of tocItems) {
+    const b = action(label, "guide-toc-pill", () => {
+      document.getElementById(secId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    toc.append(b);
+  }
+  copy.prepend(toc);
 
   const aside = element("aside", "guide-side");
   aside.append(element("h2", "", "Mi lección"));

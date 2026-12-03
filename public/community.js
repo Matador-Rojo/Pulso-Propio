@@ -1,4 +1,20 @@
-// Comunidad y difusión multimedia — conectada a SQLite (/api/community) con moderación en #/admin.
+// Comunidad y difusión multimedia — conectada a SQLite (/api/community) con moderación en #/admin y búsqueda Fuse.js.
+import Fuse from "./vendor/fuse.min.mjs";
+
+function detectPlatformBadge(url) {
+  try {
+    const host = new URL(url).hostname.toLowerCase();
+    if (host.includes("youtube.com") || host.includes("youtu.be")) return "YouTube";
+    if (host.includes("spotify.com")) return "Spotify";
+    if (host.includes("soundcloud.com")) return "SoundCloud";
+    if (host.includes("bandcamp.com")) return "Bandcamp";
+    if (host.includes("instagram.com")) return "Instagram";
+    if (host.includes("tiktok.com")) return "TikTok";
+    return host.replace(/^www\./, "");
+  } catch {
+    return "Enlace";
+  }
+}
 
 const CATEGORIES = [
   "Todos",
@@ -158,7 +174,8 @@ export function renderCommunity(ctx) {
 
     const linksBar = el("div", "comm-card-extras");
     if (post.media_url && post.media_url.startsWith("https://")) {
-      const ext = el("a", "comm-media-link", "Escuchar / ver difusión ↗");
+      const plat = detectPlatformBadge(post.media_url);
+      const ext = el("a", "comm-media-link", `Escuchar en ${plat} ↗`);
       ext.href = post.media_url;
       ext.target = "_blank";
       ext.rel = "noopener noreferrer";
@@ -258,11 +275,23 @@ export function renderCommunity(ctx) {
     for (const btn of pillBtns) btn.setAttribute("aria-pressed", String(btn.dataset.cat === activeCategory));
     const all = [...livePosts, ...STARTER_POSTS];
     const q = searchQuery.trim().toLowerCase();
-    const filtered = all.filter((p) => {
-      if (activeCategory !== "Todos" && p.category !== activeCategory) return false;
-      if (!q) return true;
-      return [p.author, p.city, p.title, p.tools, p.body, p.category].join(" ").toLowerCase().includes(q);
-    });
+    const byCat = all.filter((p) => activeCategory === "Todos" || p.category === activeCategory);
+    let filtered = byCat;
+    if (q) {
+      const exact = byCat.filter((p) =>
+        [p.author, p.city, p.title, p.tools, p.body, p.category].join(" ").toLowerCase().includes(q)
+      );
+      if (exact.length) {
+        filtered = exact;
+      } else {
+        const fuse = new Fuse(byCat, {
+          keys: ["title", "author", "city", "tools", "body", "category"],
+          threshold: 0.36,
+          ignoreLocation: true,
+        });
+        filtered = fuse.search(q).map((r) => r.item);
+      }
+    }
     const realCount = livePosts.length;
     feedStatus.textContent = backendOnline
       ? `${realCount} ${realCount === 1 ? "publicación real" : "publicaciones reales"} + ${STARTER_POSTS.length} ejemplos editoriales · Mostrando ${filtered.length}`
@@ -314,6 +343,19 @@ export function renderCommunity(ctx) {
     <p class="comm-form-status" role="status"></p>
   `;
   const formStatus = form.querySelector(".comm-form-status");
+  // Prefill from Taller de Letras/ROCEF when user clicks "Compartir en Comunidad"
+  try {
+    const rawPre = sessionStorage.getItem("pulso-propio:community-prefill");
+    if (rawPre) {
+      const pre = JSON.parse(rawPre);
+      if (pre.category) form.elements.category.value = pre.category;
+      if (pre.title) form.elements.title.value = pre.title;
+      if (pre.tools) form.elements.tools.value = pre.tools;
+      if (pre.body) form.elements.body.value = pre.body;
+      formStatus.textContent = "Borrador precargado desde el Laboratorio. Añade tu nombre artístico y publica.";
+      sessionStorage.removeItem("pulso-propio:community-prefill");
+    }
+  } catch {}
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const submitBtn = form.querySelector("button[type='submit']");

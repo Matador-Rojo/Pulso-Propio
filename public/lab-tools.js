@@ -151,20 +151,85 @@ export async function exportWavFromMix(mix, scales, mute, playVoiceNote, playBas
   downloadBlob(encodeWav16(rendered), `pulso-propio-${mix.scale}-${mix.bpm}bpm.wav`);
 }
 
-// ==================== 3. COMPARADOR A/B CON WAVESURFER.JS (100 % LOCAL) ====================
+// ==================== 3. COMPARADOR A/B CON WAVESURFER.JS + MEDIDOR TÉCNICO LUFS/RMS/PICO/BPM ====================
+function analyzeAudioBuffer(buffer) {
+  const ch = buffer.getChannelData(0);
+  const sr = buffer.sampleRate;
+  const n = ch.length;
+  if (!n) return { lufs: -60, peakDb: -60, dr: 0, bpm: 0 };
+
+  // Compute global RMS & True Peak approximation
+  let sumSq = 0;
+  let peak = 0;
+  for (let i = 0; i < n; i++) {
+    const v = ch[i];
+    sumSq += v * v;
+    const a = Math.abs(v);
+    if (a > peak) peak = a;
+  }
+  const rms = Math.sqrt(sumSq / n);
+  // Approximated integrated loudness (LKFS/LUFS offset -0.691 dB for mono K-like scale)
+  const lufs = rms > 1e-6 ? 20 * Math.log10(rms) - 0.691 : -60;
+  const peakDb = peak > 1e-6 ? 20 * Math.log10(peak) : -60;
+
+  // Dynamic range estimate (crest / short-term P95 vs P50 energy blocks of 400ms)
+  const blockSize = Math.max(1024, Math.floor(sr * 0.4));
+  const blockDbs = [];
+  for (let off = 0; off + blockSize <= n; off += blockSize) {
+    let bSum = 0;
+    for (let j = 0; j < blockSize; j++) bSum += ch[off + j] * ch[off + j];
+    const bRms = Math.sqrt(bSum / blockSize);
+    if (bRms > 0.004) blockDbs.push(20 * Math.log10(bRms));
+  }
+  blockDbs.sort((a, b) => a - b);
+  const dr = blockDbs.length >= 4
+    ? Math.max(1, Math.min(24, peakDb - blockDbs[Math.floor(blockDbs.length * 0.5)]))
+    : Math.max(0, peakDb - lufs);
+
+  // Lightweight onset-envelope autocorrelation BPM estimate (70–155 BPM)
+  const hop = Math.max(256, Math.floor(sr / 100)); // ~100 frames/sec
+  const env = [];
+  let prevE = 0;
+  for (let off = 0; off + hop <= n; off += hop) {
+    let e = 0;
+    for (let j = 0; j < hop; j++) e += Math.abs(ch[off + j]);
+    e /= hop;
+    env.push(Math.max(0, e - prevE));
+    prevE = e;
+  }
+  const fps = sr / hop;
+  const minLag = Math.floor((60 / 155) * fps);
+  const maxLag = Math.min(Math.floor(env.length / 2), Math.ceil((60 / 70) * fps));
+  let bestLag = 0;
+  let bestCorr = 0;
+  for (let lag = minLag; lag <= maxLag; lag++) {
+    let c = 0;
+    for (let i = 0; i < env.length - lag; i++) c += env[i] * env[i + lag];
+    if (c > bestCorr) { bestCorr = c; bestLag = lag; }
+  }
+  const bpm = bestLag > 0 && bestCorr > 0.0005 ? Math.round((60 * fps) / bestLag) : 0;
+
+  return {
+    lufs: Number(lufs.toFixed(1)),
+    peakDb: Number(peakDb.toFixed(1)),
+    dr: Number(dr.toFixed(1)),
+    bpm,
+  };
+}
+
 export function renderWaveSurferComparator(ctx, onCleanup) {
   const card = el("section", "game-card ab-comparator");
   card.append(
-    el("p", "eyebrow", "IA asistiva · WaveSurfer.js · 100 % local en tu navegador"),
-    el("h2", "", "Comparador A/B de tus propios audios (Stems, Limpieza y Máster)"),
+    el("p", "eyebrow", "IA asistiva · WaveSurfer.js + Medidor LUFS / Pico / Dinámica / BPM"),
+    el("h2", "", "Comparador A/B con medidor técnico (Stems, Limpieza y Máster)"),
     el(
       "p",
       "game-hint",
-      "Más del 70 % de músicos independientes usan IA para separar stems, limpiar ruido vocal o masterizar. Carga tu toma original (A) y tu versión procesada (B) —sin subirlas a ningún servidor—, iguala el volumen percibido y alterna A ↔ B en el mismo segundo exacto."
+      "El 79 % de músicos indies usa IA para mezcla/máster y más del 71 % para stems o limpieza vocal. Carga tus propios audios o prueba los 2 pares demo listos: mide sonoridad (LUFS), rango dinámico y BPM para verificar si el proceso mejoró el audio o solo lo aplastó más fuerte."
     )
   );
 
-  // File pickers + instant demo
+  // File pickers + 2 ready-to-play demo pairs
   const pickers = el("div", "ab-pickers");
   const fileAWrap = el("label", "ab-file-field");
   const fileA = el("input");
@@ -178,36 +243,43 @@ export function renderWaveSurferComparator(ctx, onCleanup) {
   fileB.accept = "audio/*";
   fileBWrap.append(el("span", "", "Pista B · Procesada con IA / Máster"), fileB);
 
-  const demoBtn = btn("Cargar demo instantánea (A vs. B)", loadDemo, "button secondary");
-  pickers.append(fileAWrap, fileBWrap, demoBtn);
+  const demoMixBtn = btn("Demo 1: Mezcla cruda vs. Máster", () => loadDemo("mix"), "button secondary");
+  const demoVoxBtn = btn("Demo 2: Voz con ruido vs. Limpieza IA", () => loadDemo("vocal"), "button secondary");
+  pickers.append(fileAWrap, fileBWrap, demoMixBtn, demoVoxBtn);
 
-  // WaveSurfer dual visual containers
+  // WaveSurfer dual visual containers + per-track technical metrics
   const wavesGrid = el("div", "ab-waves");
   const boxA = el("div", "ab-wave-box is-active");
   const lblA = el("div", "ab-wave-head");
   lblA.append(el("strong", "", "PISTA A · ORIGINAL"), el("span", "ab-file-name", "Sin archivo cargado"));
   const hostA = el("div", "ab-wave-host");
-  boxA.append(lblA, hostA);
+  const metricsA = el("div", "ab-metrics", "LUFS: — · Pico: — · Dinámica: — · BPM: —");
+  boxA.append(lblA, hostA, metricsA);
 
   const boxB = el("div", "ab-wave-box");
   const lblB = el("div", "ab-wave-head");
   lblB.append(el("strong", "", "PISTA B · IA / MÁSTER"), el("span", "ab-file-name", "Sin archivo cargado"));
   const hostB = el("div", "ab-wave-host");
-  boxB.append(lblB, hostB);
+  const metricsB = el("div", "ab-metrics", "LUFS: — · Pico: — · Dinámica: — · BPM: —");
+  boxB.append(lblB, hostB, metricsB);
   wavesGrid.append(boxA, boxB);
 
-  // Live A/B transport + volume matching slider
+  const loudnessAlert = el("p", "ab-loudness-alert", "");
+  loudnessAlert.hidden = true;
+
+  // Live A/B transport + auto loudness match
   const transport = el("div", "ab-transport");
   const playBtn = btn("▶ Reproducir sincronizado", togglePlay, "button");
   const switchA = btn("Escuchar A (Original)", () => setActive("A"), "button secondary");
   const switchB = btn("Escuchar B (Procesada)", () => setActive("B"), "button secondary");
+  const autoMatchBtn = btn("⚖ Auto-igualar LUFS", autoMatchLoudness, "button secondary");
   switchA.setAttribute("aria-pressed", "true");
   switchB.setAttribute("aria-pressed", "false");
 
   const gainWrap = el("label", "ab-gain-field");
   const gainRow = el("span", "studio-row");
   const gainOut = el("output", "", "0 dB");
-  gainRow.append(el("span", "", "Igualar volumen de Pista B (evita sesgo de sonoridad)"), gainOut);
+  gainRow.append(el("span", "", "Ajuste de volumen de Pista B (evita sesgo de sonoridad)"), gainOut);
   const gainSlider = el("input");
   gainSlider.type = "range";
   gainSlider.min = "-12";
@@ -218,30 +290,33 @@ export function renderWaveSurferComparator(ctx, onCleanup) {
 
   const logBtn = btn("Guardar conclusión en mi Bitácora", () => {
     const verdict = activeChannel === "A"
-      ? "Tras igualar volumen en el Comparador A/B, conservé la Pista A (original) por mejor naturalidad."
-      : `Tras igualar volumen (${gainSlider.value} dB) en el Comparador A/B, elegí la Pista B procesada con IA.`;
+      ? `Tras comparar en WaveSurfer (${metricsA.textContent}), conservé la Pista A (original) por mejor dinámica y naturalidad.`
+      : `Tras igualar volumen (${gainSlider.value} dB) en WaveSurfer (${metricsB.textContent}), elegí la Pista B procesada con IA.`;
     ctx.state.bitacora ??= [];
     ctx.state.bitacora.unshift({
       id: "ab-" + Date.now(),
       song: lblA.lastChild.textContent.replace(/\.[^.]+$/, "") || "Comparación A/B",
       status: activeChannel === "A" ? "Descartado" : "Modificado",
-      tool: "Comparador A/B WaveSurfer",
+      tool: "Comparador A/B WaveSurfer + LUFS",
       detail: verdict,
       updatedAt: new Date().toLocaleDateString("es-PE"),
     });
     ctx.save();
-    status.textContent = "Veredicto guardado en tu Bitácora de Mi Cuaderno.";
+    ctx.completeMission?.("wavesurfer", "Auditoría A/B en WaveSurfer");
+    status.textContent = "Veredicto técnico guardado en tu Bitácora de Mi Cuaderno.";
     ctx.notify?.("Veredicto A/B guardado en Mi Cuaderno.");
   }, "button secondary");
 
-  const status = el("p", "game-hint", "Carga tus dos archivos o pulsa «Cargar demo instantánea» para probar el cambio A ↔ B en vivo.");
+  const status = el("p", "game-hint", "Carga tus dos archivos o pulsa Demo 1 / Demo 2 para ver ondas, LUFS, pico, rango dinámico y BPM al instante.");
   status.setAttribute("role", "status");
 
-  transport.append(playBtn, switchA, switchB, logBtn);
-  card.append(pickers, wavesGrid, transport, gainWrap, status);
+  transport.append(playBtn, switchA, switchB, autoMatchBtn, logBtn);
+  card.append(pickers, wavesGrid, loudnessAlert, transport, gainWrap, status);
 
   let wsA = null;
   let wsB = null;
+  let statA = null;
+  let statB = null;
   let activeChannel = "A";
   let objectUrls = [];
 
@@ -252,6 +327,36 @@ export function renderWaveSurferComparator(ctx, onCleanup) {
       prog: cs.getPropertyValue("--accent").trim() || "#9e2f1a",
       cursor: cs.getPropertyValue("--ink").trim() || "#181814",
     };
+  }
+
+  function formatMetrics(m) {
+    if (!m) return "LUFS: — · Pico: — · Dinámica: — · BPM: —";
+    const bpmTxt = m.bpm ? `${m.bpm} BPM` : "Voz / libre";
+    return `≈ ${m.lufs} LUFS · Pico ${m.peakDb} dBFS · Dinámica ${m.dr} dB · ${bpmTxt}`;
+  }
+
+  function updateLoudnessCompare() {
+    if (!statA || !statB) { loudnessAlert.hidden = true; return; }
+    const diff = Number((statB.lufs - statA.lufs).toFixed(1));
+    const drDiff = Number((statA.dr - statB.dr).toFixed(1));
+    loudnessAlert.hidden = false;
+    if (Math.abs(diff) >= 2) {
+      loudnessAlert.textContent = `Diferencia detectada: Pista B suena ${diff > 0 ? "+" : ""}${diff} LUFS respecto a A${drDiff > 1.5 ? ` y reduce ${drDiff} dB de rango dinámico` : ""}. Pulsa «⚖ Auto-igualar LUFS» para juzgar sin engaño de volumen.`;
+    } else {
+      loudnessAlert.textContent = `Sonoridad cercana (${diff >= 0 ? "+" : ""}${diff} LUFS de diferencia). Escucha ahora timbre, ruido de fondo y claridad de consonantes.`;
+    }
+  }
+
+  function autoMatchLoudness() {
+    if (!statA || !statB) {
+      status.textContent = "Carga primero un par de audios (o pulsa Demo 1 / Demo 2) para auto-igualar LUFS.";
+      return;
+    }
+    const needed = Math.max(-12, Math.min(6, Math.round((statA.lufs - statB.lufs) * 2) / 2));
+    gainSlider.value = String(needed);
+    applyVolumes();
+    ctx.completeMission?.("wavesurfer", "Volumen igualado por LUFS en WaveSurfer");
+    status.textContent = `Pista B compensada automáticamente en ${needed > 0 ? "+" : ""}${needed} dB para igualar los ≈ ${statA.lufs} LUFS de la Pista A.`;
   }
 
   function applyVolumes() {
@@ -271,7 +376,7 @@ export function renderWaveSurferComparator(ctx, onCleanup) {
     applyVolumes();
     status.textContent = ch === "A"
       ? "Escuchando Pista A (Original). Cambia a B en cualquier instante sin perder el compás."
-      : "Escuchando Pista B (Procesada / Máster). Baja el volumen hasta igualar A antes de juzgar.";
+      : "Escuchando Pista B (Procesada / Máster). Usa «Auto-igualar LUFS» para una comparación justa.";
   }
 
   function ensureWaves() {
@@ -280,10 +385,18 @@ export function renderWaveSurferComparator(ctx, onCleanup) {
       wsA = WaveSurfer.create({ container: hostA, waveColor: c.wave, progressColor: c.prog, cursorColor: c.cursor, height: 64, barWidth: 2, barGap: 2, normalize: false });
       wsA.on("interaction", (t) => { if (wsB && wsB.getDuration()) wsB.setTime(Math.min(t, wsB.getDuration())); });
       wsA.on("finish", () => { playBtn.textContent = "▶ Reproducir sincronizado"; });
+      wsA.on("decode", () => {
+        const buf = wsA.getDecodedData?.();
+        if (buf) { statA = analyzeAudioBuffer(buf); metricsA.textContent = formatMetrics(statA); updateLoudnessCompare(); }
+      });
     }
     if (!wsB) {
       wsB = WaveSurfer.create({ container: hostB, waveColor: c.wave, progressColor: c.prog, cursorColor: c.cursor, height: 64, barWidth: 2, barGap: 2, normalize: false });
       wsB.on("interaction", (t) => { if (wsA && wsA.getDuration()) wsA.setTime(Math.min(t, wsA.getDuration())); });
+      wsB.on("decode", () => {
+        const buf = wsB.getDecodedData?.();
+        if (buf) { statB = analyzeAudioBuffer(buf); metricsB.textContent = formatMetrics(statB); updateLoudnessCompare(); }
+      });
     }
   }
 
@@ -291,20 +404,27 @@ export function renderWaveSurferComparator(ctx, onCleanup) {
     ensureWaves();
     lblA.lastChild.textContent = nameA;
     lblB.lastChild.textContent = nameB;
-    status.textContent = "Dibujando formas de onda con WaveSurfer.js…";
+    gainSlider.value = "0";
+    status.textContent = "Analizando formas de onda, LUFS, pico y BPM con WaveSurfer.js…";
     await Promise.all([wsA.load(urlA), wsB.load(urlB)]);
     applyVolumes();
-    status.textContent = "Listo: pulsa «Reproducir sincronizado» y alterna entre Pista A y Pista B.";
+    ctx.completeMission?.("wavesurfer", "Comparación A/B cargada en WaveSurfer");
+    status.textContent = "Listo: pulsa «Reproducir sincronizado», prueba «Auto-igualar LUFS» y alterna A ↔ B.";
   }
 
-  function loadDemo() {
-    loadPair("/assets/surco-abierto.wav", "Surco abierto (Original)", "/assets/silencio-final.wav", "Silencio final (Variante con aire)")
-      .catch(() => { status.textContent = "No se pudo cargar la demo."; });
+  function loadDemo(kind = "mix") {
+    if (kind === "vocal") {
+      loadPair("/assets/demo-voz-ruido.wav", "Toma casera (60 Hz + aire)", "/assets/demo-voz-limpia.wav", "Voz limpia IA (sin ruido)")
+        .catch(() => { status.textContent = "No se pudo cargar el demo vocal."; });
+    } else {
+      loadPair("/assets/demo-mezcla-cruda.wav", "Mezcla cruda (sin máster)", "/assets/demo-master-equilibrado.wav", "Máster equilibrado (+volumen)")
+        .catch(() => { status.textContent = "No se pudo cargar el demo de máster."; });
+    }
   }
 
   function togglePlay() {
     if (!wsA || !wsB || !wsA.getDuration()) {
-      loadDemo();
+      loadDemo("mix");
       return;
     }
     if (wsA.isPlaying()) {
@@ -567,13 +687,38 @@ export function renderLyricsPromptWorkshop(ctx) {
     ctx.notify?.("Prompt guardado en Mi Cuaderno.");
   }, "button secondary");
 
+  const shareCommBtn = btn("Compartir en Comunidad →", () => {
+    try {
+      sessionStorage.setItem("pulso-propio:community-prefill", JSON.stringify({
+        category: "Consejo de herramienta",
+        title: `Prompt ROCEF (${genre.sel.value} · ${bpmInput.value} BPM)`,
+        tools: goal.sel.value,
+        body: `Comparto la estructura y prompt ROCEF que armé en el Laboratorio:\n\n${promptOut.value.slice(0, 800)}`,
+      }));
+    } catch {}
+    location.hash = "#/comunidad";
+  }, "button secondary");
+
   const actions = el("div", "game-actions");
-  actions.append(copyBtn, saveLogBtn);
+  actions.append(copyBtn, saveLogBtn, shareCommBtn);
+
+  // Optional harmony brief received from Station 06 (Tonal.js)
+  let harmonyNote = "";
+  try {
+    const rawHarm = sessionStorage.getItem("pulso-propio:harmony-brief");
+    if (rawHarm) {
+      const hb = JSON.parse(rawHarm);
+      if (hb.bpm) { bpmInput.value = String(hb.bpm); bpmOut.textContent = hb.bpm + " BPM"; }
+      harmonyNote = `, tonalidad ${hb.key}, progresión ${hb.progression} (${hb.style})`;
+      sessionStorage.removeItem("pulso-propio:harmony-brief");
+      outStatus.textContent = `Progresión ${hb.progression} (${hb.key}) integrada al prompt ROCEF.`;
+    }
+  } catch {}
 
   right.append(goal.wrap, genre.wrap, mood.wrap, instruments.wrap, vocal.wrap, bpmWrap, outputLabel, actions, outStatus);
 
   function buildPrompt() {
-    const styleLine = `${genre.sel.value}, ${mood.sel.value}, ${instruments.sel.value}, ${bpmInput.value} BPM, ${vocal.sel.value}, mezcla limpia con espacio y dinámica natural.`;
+    const styleLine = `${genre.sel.value}, ${mood.sel.value}, ${instruments.sel.value}, ${bpmInput.value} BPM${harmonyNote}, ${vocal.sel.value}, mezcla limpia con espacio y dinámica natural.`;
     if (goal.sel.value.includes("Ollama")) {
       promptOut.value = `ROL: Asistente de composición lírica en español peruano.\nOBJETIVO: Propón 3 alternativas de cierre para los versos de abajo conservando el mismo número de sílabas y acento natural.\nCONTEXTO: ${styleLine}\nRESTRICCIÓN: Evita clichés genéricos; conserva mis imágenes originales.\n\nBORRADOR:\n${textarea.value.trim()}`;
     } else {

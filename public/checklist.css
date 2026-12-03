@@ -277,3 +277,55 @@
   .release-review summary .release-state { grid-row: 2; grid-column: 2; width: max-content; }
   .release-review summary .release-toggle { grid-row: 1 / span 2; grid-column: 3; }
 }
+
+/* V3: DDEX Generator & Platform Traffic Light */
+.ddex-box {
+  margin: 1.4rem 0 1.8rem;
+  padding: 1.35rem;
+  border: var(--border-w, 1px) solid var(--sheet-rule-strong);
+  border-radius: var(--radius-md, 12px);
+  background: var(--sheet-panel);
+}
+.ddex-box h2 { margin: .25rem 0 .4rem; font-size: clamp(1.25rem, 2.2vw, 1.6rem); }
+.ddex-box > p { font-size: .9rem; color: var(--sheet-muted); line-height: 1.5; margin-bottom: 1rem; }
+.ddex-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .85rem;
+  margin-bottom: 1rem;
+}
+.ddex-field { display: grid; gap: .35rem; }
+.ddex-field > span {
+  font-family: var(--mono);
+  font-size: .72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--sheet-muted);
+}
+.ddex-field select { width: 100%; min-height: 44px; }
+.ddex-platforms {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .7rem;
+  margin-bottom: 1rem;
+}
+.ddex-plat {
+  padding: .75rem .9rem;
+  border-radius: var(--radius-sm, 6px);
+  border: var(--border-w, 1px) solid var(--sheet-rule);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.ddex-plat strong { font-size: .88rem; }
+.ddex-plat span { font-size: .8rem; color: var(--sheet-muted); line-height: 1.35; }
+.ddex-ok { border-left: 4px solid var(--sage); }
+.ddex-warn { border-left: 4px solid var(--warn-border); }
+.ddex-bad { border-left: 4px solid var(--accent); }
+.ddex-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+.ddex-actions .release-outline { margin: 0; font-size: .84rem; }
+@media (max-width: 600px) {
+  .ddex-grid, .ddex-platforms { grid-template-columns: 1fr; }
+}

@@ -72,16 +72,16 @@ function statusOf(data, id) {
   return statuses.includes(value) ? value : statuses[0];
 }
 
-export function renderChecklist() {
+export function renderChecklist(ctx) {
   const root = el('section', 'release-sheet');
   const data = loadFields();
   const indicators = new Map();
   const fieldNodes = new Map();
   root.innerHTML = `
     <header class="release-head">
-      <p class="release-overline">Cuaderno de producción · Paso 4 de la guía</p>
+      <p class="release-overline">Cuaderno de producción · Paso 4 de la guía · Estándar DDEX 2026</p>
       <h1>Antes de publicar</h1>
-      <p>De la primera idea al máster final, deja por escrito qué hiciste tú, qué aportó la IA y qué permisos revisaste. No constituye certificación legal, pero respalda tu transparencia.</p>
+      <p>De la primera idea al máster final, deja por escrito qué hiciste tú, qué aportó la IA, genera tu declaración DDEX por plataforma y descarga la ficha PDF. No constituye certificación legal, pero respalda tu transparencia.</p>
       <div class="release-quickbar">
         <button class="release-outline" type="button" data-sample>Ver ejemplo ficticio completado</button>
         <button class="release-outline release-clear" type="button" data-clear>Limpiar ficha</button>
@@ -90,6 +90,23 @@ export function renderChecklist() {
     <div class="release-layout">
       <div class="release-form">
         <div class="release-title-field"><label for="release-title">Título de la canción</label><input id="release-title" type="text" maxlength="180" autocomplete="off" placeholder="Escribe el título de tu obra"></div>
+        <section class="ddex-box" aria-labelledby="ddex-heading">
+          <p class="release-overline">Estándar internacional DDEX · Políticas 2025–2026</p>
+          <h2 id="ddex-heading">Generador DDEX y Semáforo de Plataformas</h2>
+          <p>Selecciona el nivel real de participación de IA en cada eje para generar tu bloque de metadatos para distribuidoras y anticipar reglas de Spotify, Apple Music, Deezer y Bandcamp.</p>
+          <div class="ddex-grid">
+            <label class="ddex-field"><span>Voces</span><select data-ddex="vocals"><option value="human">100 % humanas</option><option value="assisted">Asistida (limpieza / afinación)</option><option value="generated">Generada o clonada con IA</option></select></label>
+            <label class="ddex-field"><span>Instrumentación</span><select data-ddex="instruments"><option value="human">100 % humana</option><option value="assisted">Asistida (MIDI guía / stems)</option><option value="generated">Generada por IA</option></select></label>
+            <label class="ddex-field"><span>Composición y letra</span><select data-ddex="composition"><option value="human">100 % humana</option><option value="assisted">Lluvia de ideas / edición asistida</option><option value="generated">Generada por IA</option></select></label>
+            <label class="ddex-field"><span>Mezcla y máster</span><select data-ddex="mastering"><option value="human">Manual / tradicional</option><option value="assisted">Máster o limpieza asistida IA</option></select></label>
+          </div>
+          <div class="ddex-platforms" data-ddex-platforms></div>
+          <div class="ddex-actions">
+            <button type="button" class="release-outline" data-ddex-insert>Insertar resumen DDEX en mis créditos</button>
+            <button type="button" class="release-outline" data-ddex-copy>Copiar metadatos DDEX (JSON)</button>
+          </div>
+          <p class="release-inline-msg" data-ddex-msg role="status"></p>
+        </section>
         <div class="release-reviews"></div>
         <section class="release-statement"><h2>Tu declaración de transparencia</h2>
           <p>Redacta el crédito que acompañará la canción. Puedes partir de tus notas o adaptar uno de estos modelos breves:</p>
@@ -252,6 +269,97 @@ export function renderChecklist() {
     statement.focus();
   });
 
+  // DDEX 4-axis disclosure & 2025-2026 Platform Traffic Light (Spotify, Apple Music, Deezer, Bandcamp)
+  const ddexKey = storeName + 'ddex-axes';
+  const ddexDefaults = { vocals: 'human', instruments: 'human', composition: 'human', mastering: 'assisted' };
+  let ddexState = { ...ddexDefaults };
+  try {
+    const saved = JSON.parse(localStorage.getItem(ddexKey) || 'null');
+    if (saved && typeof saved === 'object') ddexState = { ...ddexDefaults, ...saved };
+  } catch {}
+
+  const ddexSelects = [...root.querySelectorAll('[data-ddex]')];
+  const ddexPlatforms = pick('[data-ddex-platforms]');
+  const ddexMsg = pick('[data-ddex-msg]');
+
+  function buildDdexSummary() {
+    const mapTxt = { human: 'Humana', assisted: 'Asistida IA', generated: 'Generada IA' };
+    return `Declaración DDEX · Voces: ${mapTxt[ddexState.vocals]} | Instrumentación: ${mapTxt[ddexState.instruments]} | Composición/letra: ${mapTxt[ddexState.composition]} | Mezcla/máster: ${ddexState.mastering === 'assisted' ? 'Asistida IA' : 'Manual'}.`;
+  }
+
+  function renderDdexPlatforms() {
+    const genCount = [ddexState.vocals, ddexState.instruments, ddexState.composition].filter(v => v === 'generated').length;
+    const assistCount = [ddexState.vocals, ddexState.instruments, ddexState.composition, ddexState.mastering].filter(v => v === 'assisted').length;
+    const substantialAi = genCount >= 2 || (ddexState.vocals === 'generated' && ddexState.instruments === 'generated');
+
+    const rows = [
+      {
+        name: 'Spotify',
+        tone: genCount === 0 ? 'ok' : substantialAi ? 'warn' : 'ok',
+        label: genCount === 0 ? 'Apto · IA asistiva permitida' : substantialAi ? 'Declarar DDEX · Posible etiqueta AI Persona' : 'Apto · Declarar créditos DDEX',
+      },
+      {
+        name: 'Apple Music',
+        tone: genCount === 0 ? 'ok' : 'warn',
+        label: genCount === 0 ? 'Sin etiqueta obligatoria (asistivo)' : 'Activar Transparency Tag / Made With AI',
+      },
+      {
+        name: 'Deezer',
+        tone: substantialAi ? 'bad' : genCount === 1 ? 'warn' : 'ok',
+        label: substantialAi ? 'Excluida de playlists editoriales y Flow' : genCount === 1 ? 'Revisar detección automática' : 'Elegible para editorial y recomendaciones',
+      },
+      {
+        name: 'Bandcamp',
+        tone: genCount > 0 ? 'bad' : 'ok',
+        label: genCount > 0 ? 'Prohibida música generada sustancialmente por IA' : assistCount > 0 ? 'Permitida (obra humana + mezcla/apoyo)' : '100 % permitida',
+      },
+    ];
+
+    ddexPlatforms.replaceChildren();
+    for (const r of rows) {
+      const card = el('div', `ddex-plat ddex-${r.tone}`);
+      card.append(el('strong', '', r.name), el('span', '', r.label));
+      ddexPlatforms.append(card);
+    }
+  }
+
+  ddexSelects.forEach(sel => {
+    sel.value = ddexState[sel.dataset.ddex] || 'human';
+    sel.addEventListener('change', () => {
+      ddexState[sel.dataset.ddex] = sel.value;
+      try { localStorage.setItem(ddexKey, JSON.stringify(ddexState)); } catch {}
+      renderDdexPlatforms();
+      ddexMsg.textContent = '';
+      ctx?.completeMission?.('ddex', 'Declaración DDEX revisada por plataforma');
+    });
+  });
+  renderDdexPlatforms();
+
+  pick('[data-ddex-insert]').addEventListener('click', () => {
+    const line = buildDdexSummary();
+    statement.value = statement.value.trim() ? statement.value.trim() + '\n\n' + line : line;
+    save('declaration', statement.value);
+    ddexMsg.textContent = 'Resumen DDEX agregado a tu declaración de transparencia.';
+    ctx?.completeMission?.('ddex', 'Resumen DDEX integrado en créditos');
+  });
+
+  pick('[data-ddex-copy]').addEventListener('click', async () => {
+    const payload = JSON.stringify({
+      standard: 'DDEX-AI-Disclosure-Draft',
+      workTitle: data.title.trim() || 'Obra sin título',
+      date: new Date().toISOString().slice(0, 10),
+      axes: ddexState,
+      summary: buildDdexSummary(),
+    }, null, 2);
+    try {
+      await navigator.clipboard.writeText(payload);
+      ddexMsg.textContent = 'Bloque JSON DDEX copiado al portapapeles para tu distribuidora.';
+    } catch {
+      ddexMsg.textContent = buildDdexSummary();
+    }
+    ctx?.completeMission?.('ddex', 'Metadatos DDEX copiados');
+  });
+
   pick('[data-export]').addEventListener('click', async event => {
     const button = event.currentTarget;
     const message = pick('[data-export-msg]');
@@ -259,8 +367,9 @@ export function renderChecklist() {
     message.textContent = 'Preparando el PDF…';
     try {
       const { downloadSheet } = await import('./sheet-pdf.js');
-      await downloadSheet({ ...data }, sections.map(s => ({ title: s.title, note: data[s.id], status: statusOf(data, s.id) })));
+      await downloadSheet({ ...data, ddexSummary: buildDdexSummary() }, sections.map(s => ({ title: s.title, note: data[s.id], status: statusOf(data, s.id) })));
       message.textContent = 'PDF preparado para descargar.';
+      ctx?.completeMission?.('ddex', 'Ficha PDF de publicación descargada');
     } catch (error) {
       console.error('Exportación de la ficha', error);
       message.textContent = 'No se pudo generar el PDF. Tu ficha sigue abierta. Inténtalo otra vez.';

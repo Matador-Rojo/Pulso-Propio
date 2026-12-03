@@ -6,6 +6,7 @@ import { renderChecklist } from "./checklist.js";
 import { renderGallery } from "./gallery.js";
 import { renderCommunity } from "./community.js";
 import { renderAdmin, renderFeedback } from "./admin.js";
+import { initCommandPalette, startGuidedTour } from "./palette.js";
 import Lenis from "./vendor/lenis.mjs";
 
 const main = document.querySelector("main");
@@ -38,8 +39,17 @@ function readState() {
     reflections: table("reflections"),
     studioMix: stored.studioMix,
     bitacora: Array.isArray(stored.bitacora) ? stored.bitacora.slice(0, 40) : [],
+    missions: Array.isArray(stored.missions) ? [...new Set(stored.missions.filter((m) => typeof m === "string"))] : [],
   };
 }
+
+export const MISSIONS = [
+  { id: "daw", title: "Exportar tu primer boceto MIDI/WAV", desc: "Abre el Estudio Multipista, edita un patrón o preset peruano y descarga .MIDI o .WAV.", href: "#/laboratorio", cta: "Ir al Mini-DAW" },
+  { id: "wavesurfer", title: "Auditar sonoridad A/B en WaveSurfer", desc: "Carga un par demo o tus propios audios y compara LUFS, rango dinámico y volumen igualado.", href: "#/laboratorio/oido", cta: "Abrir WaveSurfer A/B" },
+  { id: "armonia", title: "Probar acordes en Tonal o afinar con Pitchy", desc: "Escucha una progresión armónica, expórtala o detecta tu nota vocal en vivo.", href: "#/laboratorio/armonia", cta: "Abrir Armonía y Afinador" },
+  { id: "auditoria", title: "Resolver una auditoría o Mesa de Créditos", desc: "Estampa un caso en Inspector de Estrenos o acredita los 4 canales en Mesa de Créditos.", href: "#/laboratorio/semaforo", cta: "Abrir Inspector" },
+  { id: "ddex", title: "Generar declaración DDEX o Ficha PDF", desc: "Declara los 4 ejes DDEX por plataforma y descarga tu ficha de publicación en PDF.", href: "#/checklist", cta: "Abrir Antes de publicar" },
+];
 
 const state = readState();
 
@@ -73,7 +83,17 @@ function link(href, label, css) {
   return a;
 }
 
-const ctx = { state, save, notify, link };
+function completeMission(id, label) {
+  if (!id) return;
+  state.missions ??= [];
+  if (state.missions.includes(id)) return;
+  state.missions.push(id);
+  save();
+  const count = state.missions.length;
+  notify(`Misión completada (${count}/${MISSIONS.length}): ${label || id}. Revisa tu Sello PDF en Mi cuaderno.`);
+}
+
+const ctx = { state, save, notify, link, completeMission, applyTheme: (next) => applyTheme(next), startTour: () => startGuidedTour(ctx) };
 const arrow = '<span class="arrow" aria-hidden="true">→</span>';
 
 function checklistDoneCount() {
@@ -150,8 +170,8 @@ function home() {
   page.innerHTML = `
     <div class="hero-band">
       <div class="hero-strip">
-        <span class="hero-strip-live"><span class="pulse-dot" aria-hidden="true"></span>Edición PP-01 · Lima, Perú</span>
-        <span>5 etapas · 12 lecciones · 6 videos · 5 estaciones</span>
+        <span class="hero-strip-live"><span class="pulse-dot" aria-hidden="true"></span>Edición PP-03 · Lima, Perú</span>
+        <span>5 etapas · 12 lecciones · 6 videos · 6 estaciones · DDEX</span>
       </div>
       <section class="hero" aria-label="Presentación">
         <div class="hero-copy">
@@ -161,11 +181,12 @@ function home() {
           <div class="hero-actions">
             <a class="button" href="#/guia">Explorar la guía ${arrow}</a>
             <a class="button secondary" href="#/laboratorio">Ir al laboratorio</a>
+            <button type="button" class="button ghost" data-start-tour>Recorrido guiado (45 s)</button>
           </div>
           <div class="hero-stats" aria-label="Resumen de la plataforma">
             <div class="hero-stat"><strong>${completedCount}/12</strong><span>Lecciones en 5 etapas</span></div>
-            <div class="hero-stat"><strong>6 videos</strong><span>Escucha, voces y circulación</span></div>
-            <div class="hero-stat"><strong>5 estaciones</strong><span>DAW, WaveSurfer, letras y juegos</span></div>
+            <div class="hero-stat"><strong>6 estaciones</strong><span>DAW, WaveSurfer, Tonal, Pitchy</span></div>
+            <div class="hero-stat"><strong>${state.missions.length}/${MISSIONS.length} misiones</strong><span>Con Sello PDF transparente</span></div>
           </div>
         </div>
         <div class="cover-player">
@@ -215,6 +236,38 @@ function home() {
       </section>
     </div>
 
+    <section class="home-section quick-intents" aria-labelledby="intent-heading">
+      <div class="chapter-head">
+        <div class="chapter-head-copy">
+          <p class="eyebrow">Atajos según tu momento</p>
+          <h2 id="intent-heading">¿Por dónde empiezo hoy?</h2>
+        </div>
+        <p>Elige tu tarea concreta o pulsa <kbd>Ctrl</kbd> + <kbd>K</kbd> para buscar en toda la plataforma.</p>
+      </div>
+      <div class="intent-grid">
+        <a class="intent-card" href="#/laboratorio/oido">
+          <span class="intent-tag">IA Asistiva · +70 %</span>
+          <h3>Comparar stems, limpieza y máster</h3>
+          <p>Abre WaveSurfer A/B con 2 demos listos o tus propios WAV y mide LUFS, pico y dinámica.</p>
+        </a>
+        <a class="intent-card" href="#/laboratorio/armonia">
+          <span class="intent-tag">Composición · Tonal + Pitchy</span>
+          <h3>Probar acordes y afinar tu voz</h3>
+          <p>Escucha progresiones peruanas e indies, expórtalas a MIDI o detecta tu tono en el micrófono.</p>
+        </a>
+        <a class="intent-card" href="#/laboratorio/letras">
+          <span class="intent-tag">Escritura · ROCEF</span>
+          <h3>Medir sílabas y dirigir prompts</h3>
+          <p>Cuenta sílabas en español con sinalefas, inserta metatags y genera briefs claros sin perder tu acento.</p>
+        </a>
+        <a class="intent-card" href="#/checklist">
+          <span class="intent-tag">Publicación · DDEX 2026</span>
+          <h3>Revisar Spotify, Apple, Deezer y PDF</h3>
+          <p>Genera tu declaración DDEX en 4 ejes, verifica riesgos por plataforma y exporta tu ficha PDF.</p>
+        </a>
+      </div>
+    </section>
+
     <section class="home-section" aria-labelledby="mesa-heading">
       <div class="chapter-head">
         <div class="chapter-head-copy">
@@ -237,13 +290,13 @@ function home() {
         </a>
         <a class="route-card" href="#/laboratorio">
           <div class="route-art">
-            <span class="route-tag">02 · 4 dinámicas</span>
+            <span class="route-tag">02 · 6 estaciones</span>
             <img loading="lazy" decoding="async" src="/assets/laboratorio.webp" alt="" width="720" height="240">
           </div>
           <div class="card-body">
-            <span class="card-meta">Consola · Oído a Ciegas · Semáforo · Créditos</span>
-            <h3>Laboratorio y juegos ${arrow}</h3>
-            <p>Aprende haciendo: prueba motivos andinos y valses en vivo, entrena el oído a ciegas, evalúa permisos y construye créditos verificables.</p>
+            <span class="card-meta">Mini-DAW · WaveSurfer LUFS · Letras · Armonía · Juegos</span>
+            <h3>Laboratorio de 6 estaciones ${arrow}</h3>
+            <p>Aprende haciendo: 5 presets peruanos con exportación MIDI/WAV, medidor LUFS A/B, explorador armónico Tonal, afinador Pitchy y juegos de criterio.</p>
           </div>
         </a>
         <a class="route-card" href="#/checklist">
@@ -286,6 +339,9 @@ function home() {
       <div class="tool-links"></div>
     </section>
   `;
+
+  const tourBtn = page.querySelector("[data-start-tour]");
+  if (tourBtn) tourBtn.addEventListener("click", () => startGuidedTour(ctx));
 
   const linksContainer = page.querySelector(".tool-links");
   for (const [idx, route, title] of more) {
@@ -507,7 +563,7 @@ function notebook() {
   for (const [count, label] of [
     [state.completed.length + "/12", "Lecciones leídas"],
     [correctCount + "/" + lessons.length, "Respuestas correctas"],
-    [answeredIds.length + "/12", "Casos respondidos"],
+    [state.missions.length + "/" + MISSIONS.length, "Misiones del laboratorio"],
     [String(state.favorites.length), "Favoritas"],
   ]) {
     const group = el("div");
@@ -515,6 +571,114 @@ function notebook() {
     stats.append(group);
   }
   page.append(stats);
+
+  // Guided Missions + Transparent Production Seal PDF (pdf-lib)
+  const missionSec = el("section", "missions-section");
+  const missionHead = el("div", "missions-head");
+  const mCopy = el("div");
+  mCopy.append(
+    el("p", "eyebrow", "Recorrido práctico · Sello de Producción Transparente"),
+    el("h2", "", `Misiones guiadas (${state.missions.length}/${MISSIONS.length})`),
+    el("p", "muted", "Completa las 5 prácticas del laboratorio y la ficha DDEX para emitir tu Constancia / Sello PDF.")
+  );
+  const sealWrap = el("div", "backup-bar-actions");
+  const artistInput = el("input");
+  artistInput.type = "text";
+  artistInput.maxLength = 80;
+  artistInput.placeholder = "Tu nombre artístico para el Sello PDF";
+  artistInput.setAttribute("aria-label", "Tu nombre artístico para el Sello PDF");
+  const sealBtn = el("button", "button", "Descargar Sello PDF ↓");
+  sealBtn.type = "button";
+  sealBtn.addEventListener("click", async () => {
+    sealBtn.disabled = true;
+    try {
+      const { downloadMissionCertificate } = await import("./sheet-pdf.js");
+      await downloadMissionCertificate(artistInput.value, state, MISSIONS);
+      notify("Constancia / Sello de Producción Transparente descargado en PDF.");
+    } catch {
+      notify("No se pudo generar el Sello PDF en este navegador.");
+    } finally {
+      sealBtn.disabled = false;
+    }
+  });
+  sealWrap.append(artistInput, sealBtn);
+  missionHead.append(mCopy, sealWrap);
+
+  const missionGrid = el("div", "missions-list");
+  for (const m of MISSIONS) {
+    const done = state.missions.includes(m.id);
+    const card = el("article", "mission-card" + (done ? " is-done" : ""));
+    card.append(
+      el("span", "mission-status", done ? "✓ COMPLETADA" : "○ PENDIENTE"),
+      el("h3", "", m.title),
+      el("p", "", m.desc),
+      link(m.href, done ? "Volver a abrir →" : m.cta + " →")
+    );
+    missionGrid.append(card);
+  }
+  missionSec.append(missionHead, missionGrid);
+
+  // Portable JSON Backup Export / Import (Cuaderno + Bitácora + Ficha DDEX)
+  const backupBar = el("div", "backup-bar");
+  const bInfo = el("div");
+  bInfo.append(
+    el("strong", "", "Respaldo portátil de tu progreso (.JSON)"),
+    el("p", "muted", "Exporta tu cuaderno, misiones, bitácora y ficha DDEX para moverlos entre laptop y celular.")
+  );
+  const bActs = el("div", "backup-bar-actions");
+  const exportJsonBtn = el("button", "button secondary", "⬇ Exportar respaldo .JSON");
+  exportJsonBtn.type = "button";
+  exportJsonBtn.addEventListener("click", () => {
+    const ficha = {};
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith("pulso-propio:ficha:v1:")) ficha[k] = localStorage.getItem(k);
+      }
+    } catch {}
+    const payload = JSON.stringify({ version: 3, exportedAt: new Date().toISOString(), cuaderno: state, ficha }, null, 2);
+    const blob = new Blob([payload], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "pulso-propio-respaldo.json";
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    notify("Respaldo .JSON descargado con todo tu cuaderno y ficha.");
+  });
+  const importLabel = el("label", "button secondary", "⬆ Importar respaldo .JSON");
+  const importInput = el("input");
+  importInput.type = "file";
+  importInput.accept = "application/json,.json";
+  importInput.hidden = true;
+  importInput.addEventListener("change", async () => {
+    const f = importInput.files?.[0];
+    if (!f) return;
+    try {
+      const parsed = JSON.parse(await f.text());
+      if (parsed.cuaderno && typeof parsed.cuaderno === "object") {
+        localStorage.setItem(key, JSON.stringify(parsed.cuaderno));
+        Object.assign(state, readState());
+      }
+      if (parsed.ficha && typeof parsed.ficha === "object") {
+        for (const [k, v] of Object.entries(parsed.ficha)) {
+          if (k.startsWith("pulso-propio:ficha:v1:") && typeof v === "string") localStorage.setItem(k, v);
+        }
+      }
+      save();
+      notify("Respaldo restaurado correctamente.");
+      render(false);
+    } catch {
+      notify("El archivo JSON no tiene un formato válido de Pulso Propio.");
+    }
+  });
+  importLabel.append(importInput);
+  bActs.append(exportJsonBtn, importLabel);
+  backupBar.append(bInfo, bActs);
+  missionSec.append(backupBar);
+  page.append(missionSec);
 
   // Bitácora de proyectos (Elegido / Modificado / Descartado) — sugerencia del equipo
   const logSection = el("section", "bitacora-section");
@@ -772,6 +936,7 @@ for (const btn of document.querySelectorAll("[data-set-scale]")) {
 }
 syncPrefsUI();
 updateNotebookBadge();
+initCommandPalette(ctx);
 
 // Smooth inertia scroll powered by Lenis (darkroomengineering/lenis), disabled for reduced motion
 let lenis = null;

@@ -107,6 +107,7 @@ export async function createSheetPdf(data, reviews) {
   }
   space(65);
   await paragraph('Declaración de transparencia', {size:16, heavy:true, color:accent});
+  if (data.ddexSummary) await paragraph(data.ddexSummary, {size:10, heavy:true, color:ink, spacing:8});
   await paragraph(data.declaration.trim() || 'Aún no se ha redactado una declaración.');
   for (const [index, sheet] of pdf.getPages().entries()) {
     const footer = 'Pulso Propio  /  Ficha de la obra';
@@ -127,5 +128,73 @@ export async function downloadSheet(data, reviews) {
   document.body.append(anchor);
   anchor.click();
   anchor.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+export async function downloadMissionCertificate(artistName, state, missions) {
+  const pdf = await PDFDocument.create();
+  const name = (artistName || '').trim() || 'Artista emergente · Pulso Propio';
+  pdf.setTitle('Sello de Producción Transparente · ' + name);
+  pdf.setCreator('Pulso Propio');
+  pdf.setLanguage('es-PE');
+
+  const regular = await pdf.embedFont(StandardFonts.Helvetica);
+  const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+  const page = pdf.addPage([pageWidth, pageHeight]);
+
+  // Decorative editorial frame
+  page.drawRectangle({ x: 32, y: 32, width: pageWidth - 64, height: pageHeight - 64, borderColor: accent, borderWidth: 2 });
+  page.drawRectangle({ x: 40, y: 40, width: pageWidth - 80, height: pageHeight - 80, borderColor: rgb(.77, .76, .72), borderWidth: .8 });
+
+  let y = pageHeight - 88;
+  page.drawText('PULSO PROPIO  /  UPC  /  LIMA, PERÚ', { x: 64, y, size: 10, font: bold, color: accent });
+  y -= 42;
+  page.drawText('Constancia de Producción', { x: 64, y, size: 28, font: bold, color: ink });
+  y -= 32;
+  page.drawText('Transparente con IA', { x: 64, y, size: 28, font: bold, color: accent });
+  y -= 28;
+  page.drawLine({ start: { x: 64, y }, end: { x: pageWidth - 64, y }, thickness: 1, color: rgb(.77, .76, .72) });
+  y -= 32;
+
+  page.drawText('Otorgada a:', { x: 64, y, size: 11, font: regular, color: muted });
+  y -= 26;
+  const cleanName = name.normalize('NFC').replace(/[^\x20-\xFF]/g, '');
+  page.drawText(cleanName || 'Artista Pulso Propio', { x: 64, y, size: 20, font: bold, color: ink });
+  y -= 28;
+
+  const doneMissions = (state.missions || []).length;
+  const dateStr = new Intl.DateTimeFormat('es-PE', { dateStyle: 'long' }).format(new Date());
+  page.drawText(`Emitida el ${dateStr} · ${doneMissions}/${missions.length} misiones del Laboratorio · ${(state.completed || []).length}/12 lecciones`, {
+    x: 64, y, size: 10, font: regular, color: muted,
+  });
+  y -= 36;
+
+  page.drawText('Misiones verificadas en el recorrido práctico:', { x: 64, y, size: 12, font: bold, color: ink });
+  y -= 24;
+  for (const m of missions) {
+    const done = (state.missions || []).includes(m.id);
+    const mark = done ? '[COMPLETADA]' : '[PENDIENTE]';
+    const title = m.title.normalize('NFC').replace(/[^\x20-\xFF]/g, '');
+    page.drawText(`${mark}  ${title}`, { x: 68, y, size: 11, font: done ? bold : regular, color: done ? accent : muted });
+    y -= 24;
+  }
+
+  y -= 18;
+  page.drawLine({ start: { x: 64, y }, end: { x: pageWidth - 64, y }, thickness: .8, color: rgb(.77, .76, .72) });
+  y -= 28;
+  page.drawText('Compromiso de criterio autoral: "La IA propone. Tú decides."', { x: 64, y, size: 12, font: bold, color: ink });
+  y -= 20;
+  page.drawText('Este documento acredita el recorrido educativo local dentro de Pulso Propio y acompaña tus créditos DDEX.', {
+    x: 64, y, size: 9.5, font: regular, color: muted,
+  });
+
+  const bytes = await pdf.save();
+  const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'Pulso-Propio-Sello-Transparente.pdf';
+  document.body.append(a);
+  a.click();
+  a.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
