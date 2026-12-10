@@ -1859,6 +1859,21 @@ export function renderVideos(ctx, id) {
     "Tres estudios rápidos de escucha A/B (0:28) y tres guías visuales por capítulos (0:48) sobre voces con IA, créditos y circulación en plataformas. Todas incluyen subtítulos y saltos por tiempo."
   ));
 
+  const pitchBanner = el("aside", "pitch-banner");
+  const pitchCopy = el("div", "pitch-banner-copy");
+  pitchCopy.append(
+    el("p", "eyebrow", "Presentación oficial del proyecto · YouTube"),
+    el("h2", "", "Videopitch de Pulso Propio"),
+    el("p", "", "Mira en pocos minutos cómo nació la guía, qué problema resuelve para artistas emergentes peruanos y cómo funcionan sus 6 estaciones interactivas.")
+  );
+  const pitchBtn = el("a", "button", "▶ Ver videopitch en YouTube ↗");
+  pitchBtn.href = "https://youtu.be/g0jI5L6mdgc";
+  pitchBtn.target = "_blank";
+  pitchBtn.rel = "noopener noreferrer";
+  pitchBtn.setAttribute("aria-label", "Ver videopitch oficial de Pulso Propio en YouTube (se abre en una pestaña nueva)");
+  pitchBanner.append(pitchCopy, pitchBtn);
+  page.append(pitchBanner);
+
   const layout = el("div", "studio-video-layout");
   const playerCard = el("div", "studio-player");
   const player = el("video");

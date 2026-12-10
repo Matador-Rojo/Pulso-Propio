@@ -26,6 +26,8 @@ const CORE_ROUTES = [
   { title: "Casos prácticos (6 casos Perú/LatAm)", sub: "Nelly Cahuana, Saigo, 12 decisiones de estudio y 14 referencias", href: "#/casos", group: "Sección", tags: "casos peru indecopi unimpro apdayc cisac usco" },
   { title: "Galería de 3 afiches curatoriales", sub: "Silencio, Anatomía de un arreglo y Que suenen los créditos", href: "#/galeria", group: "Sección", tags: "galeria afiches carteles chicha" },
   { title: "Evaluar la experiencia", sub: "Formulario anónimo de retroalimentación del prototipo", href: "#/evaluacion", group: "Sección", tags: "evaluacion feedback encuesta" },
+  { title: "Instagram oficial · @pulsopropio_", sub: "Abre el canal de Pulso Propio en Instagram (pestaña nueva)", href: "https://www.instagram.com/pulsopropio_/", external: true, group: "Canal", tags: "instagram ig redes canal pulsopropio seguir novedades" },
+  { title: "Videopitch oficial · Pulso Propio (YouTube)", sub: "Presentación audiovisual del proyecto en YouTube (pestaña nueva)", href: "https://youtu.be/g0jI5L6mdgc", external: true, group: "Canal", tags: "videopitch pitch youtube video presentacion proyecto" },
 ];
 
 function buildIndex() {
@@ -179,6 +181,8 @@ export function initCommandPalette(ctx) {
       </div>
       <div class="cmd-quick-actions" aria-label="Acciones rápidas">
         <button type="button" class="cmd-chip" data-cmd-action="tour">Recorrido guiado (45 s)</button>
+        <button type="button" class="cmd-chip" data-cmd-action="videopitch">▶ Videopitch ↗</button>
+        <button type="button" class="cmd-chip" data-cmd-action="instagram">Instagram @pulsopropio_ ↗</button>
         <button type="button" class="cmd-chip" data-cmd-action="theme-light">Tema Papel</button>
         <button type="button" class="cmd-chip" data-cmd-action="theme-dark">Tema Estudio</button>
         <button type="button" class="cmd-chip" data-cmd-action="theme-contrast">AAA 21:1</button>
@@ -252,6 +256,10 @@ export function initCommandPalette(ctx) {
 
   function selectItem(item) {
     dialog.close();
+    if (item.external) {
+      window.open(item.href, "_blank", "noopener,noreferrer");
+      return;
+    }
     if (item.searchPrefill) {
       try { sessionStorage.setItem("pulso-propio:catalog-query", item.searchPrefill); } catch {}
     }
@@ -277,6 +285,8 @@ export function initCommandPalette(ctx) {
       const act = chip.dataset.cmdAction;
       dialog.close();
       if (act === "tour") startGuidedTour(ctx);
+      else if (act === "videopitch") window.open("https://youtu.be/g0jI5L6mdgc", "_blank", "noopener,noreferrer");
+      else if (act === "instagram") window.open("https://www.instagram.com/pulsopropio_/", "_blank", "noopener,noreferrer");
       else if (act === "theme-light") ctx.applyTheme?.("light");
       else if (act === "theme-dark") ctx.applyTheme?.("dark");
       else if (act === "theme-contrast") ctx.applyTheme?.("contrast");

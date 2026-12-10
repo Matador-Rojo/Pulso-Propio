@@ -1991,6 +1991,81 @@ body.is-playing .brand-mark .eq-4 { animation: eq-bounce 440ms 180ms ease-in-out
   color: #ffeb3b;
 }
 
+/* Official Instagram channel shortcut pill */
+.social-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: .5rem 1rem;
+  border-radius: var(--radius-pill);
+  border: var(--border-w) solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: .86rem;
+  font-weight: 700;
+  line-height: 1;
+  transition: border-color var(--dur) var(--ease), color var(--dur) var(--ease), background var(--dur) var(--ease), transform 140ms var(--ease);
+}
+.social-pill:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--surface-2);
+  transform: translateY(-1px);
+}
+.social-icon { flex: 0 0 auto; }
+.social-ext { font-family: var(--mono); font-size: .82rem; opacity: .82; }
+.footer-brand .social-pill { margin-top: 0; }
+.footer-social-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.pitch-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 20px 22px;
+  margin-bottom: 24px;
+  border: var(--border-w) solid var(--line-strong);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.pitch-banner-copy { flex: 1 1 320px; }
+.pitch-banner-copy h2 { margin: .2rem 0 .35rem; font-size: clamp(1.25rem, 2.2vw, 1.65rem); }
+.pitch-banner-copy p:last-child { margin: 0; font-size: .92rem; color: var(--ink-2); line-height: 1.5; }
+.comm-ig-btn { margin-top: 14px; }
+.art-preview-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.art-preview .social-pill {
+  background: transparent;
+  color: var(--gallery-dark-ink);
+  border-color: rgb(255 255 255 / 42%);
+}
+.art-preview .social-pill:hover {
+  background: var(--gallery-dark-ink);
+  color: var(--gallery-dark);
+  border-color: var(--gallery-dark-ink);
+}
+:root[data-theme="contrast"] .social-pill {
+  border-color: #ffffff;
+  background: #000000;
+  color: #ffffff;
+}
+:root[data-theme="contrast"] .social-pill:hover {
+  border-color: #ffeb3b;
+  color: #ffeb3b;
+}
+
 @media (max-width: 360px) {
   .primary { font-size: .8rem; }
   .primary > a, .explore summary { padding: .45rem .3rem; }

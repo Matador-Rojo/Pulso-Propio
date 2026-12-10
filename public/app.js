@@ -182,6 +182,7 @@ function home() {
             <a class="button" href="#/guia">Explorar la guía ${arrow}</a>
             <a class="button secondary" href="#/laboratorio">Ir al laboratorio</a>
             <button type="button" class="button ghost" data-start-tour>Recorrido guiado (45 s)</button>
+            <a class="button ghost" href="https://youtu.be/g0jI5L6mdgc" target="_blank" rel="noopener noreferrer" aria-label="Ver videopitch oficial de Pulso Propio en YouTube (se abre en una pestaña nueva)">▶ Ver videopitch ↗</a>
           </div>
           <div class="hero-stats" aria-label="Resumen de la plataforma">
             <div class="hero-stat"><strong>${completedCount}/12</strong><span>Lecciones en 5 etapas</span></div>
@@ -319,7 +320,18 @@ function home() {
           <p class="eyebrow">Galería de afiches</p>
           <h2 id="afiches-heading">Tres miradas sobre <em>una canción</em></h2>
           <p>Un silencio en la partitura, una flor que revela sus cuerdas y un cartel chicha limeño que pide créditos. Cada pieza te invita a pensar en una decisión de tu propia música.</p>
-          <a href="#/galeria" class="button secondary">Visitar la galería ${arrow}</a>
+          <div class="art-preview-actions">
+            <a href="#/galeria" class="button secondary">Visitar la galería ${arrow}</a>
+            <a class="social-pill" href="https://www.instagram.com/pulsopropio_/" target="_blank" rel="noopener noreferrer" aria-label="Seguir el canal de Pulso Propio en Instagram (@pulsopropio_, se abre en una pestaña nueva)">
+              <svg class="social-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
+                <rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/>
+                <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/>
+                <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/>
+              </svg>
+              <span>Canal @pulsopropio_</span>
+              <span class="social-ext" aria-hidden="true">↗</span>
+            </a>
+          </div>
         </div>
         <a class="poster-selection" href="#/galeria" aria-label="Ver los tres afiches de Pulso Propio">
           <figure><img loading="lazy" decoding="async" src="/art/silencio-thumb.webp" alt="" width="640" height="960"></figure>

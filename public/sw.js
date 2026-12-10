@@ -1,4 +1,4 @@
-const CACHE_NAME = "pulso-propio-shell-v11";
+const CACHE_NAME = "pulso-propio-shell-v12";
 const PRECACHE = [
   "/",
   "/index.html",

@@ -19,6 +19,12 @@
   <a href="https://matadorrojo.pythonanywhere.com/">
     <img src="https://img.shields.io/badge/Demo_en_vivo-matadorrojo.pythonanywhere.com-9E2F1A?style=for-the-badge" alt="Demo en vivo">
   </a>
+  <a href="https://www.instagram.com/pulsopropio_/">
+    <img src="https://img.shields.io/badge/Instagram-%40pulsopropio__-181814?style=for-the-badge&logo=instagram&logoColor=F5F1E6" alt="Instagram @pulsopropio_">
+  </a>
+  <a href="https://youtu.be/g0jI5L6mdgc">
+    <img src="https://img.shields.io/badge/Videopitch-YouTube-9E2F1A?style=for-the-badge&logo=youtube&logoColor=white" alt="Videopitch en YouTube">
+  </a>
   <img src="https://img.shields.io/badge/Python-3.10%2B-181814?style=for-the-badge&logo=python&logoColor=F5F1E6" alt="Python 3.10+">
   <img src="https://img.shields.io/badge/Frontend-Vanilla_ESM_(0_build)-244738?style=for-the-badge" alt="Vanilla ESM sin build">
   <img src="https://img.shields.io/badge/SQLite-Local_%2B_WSGI-8C5A14?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite">

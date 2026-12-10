@@ -113,6 +113,12 @@ export function renderCommunity(ctx) {
   const page = el("section", "page comm-page");
 
   const head = el("header", "comm-head");
+  const igBtn = el("a", "social-pill comm-ig-btn");
+  igBtn.href = "https://www.instagram.com/pulsopropio_/";
+  igBtn.target = "_blank";
+  igBtn.rel = "noopener noreferrer";
+  igBtn.setAttribute("aria-label", "Seguir el canal oficial de Pulso Propio en Instagram (@pulsopropio_, se abre en una pestaña nueva)");
+  igBtn.innerHTML = `<svg class="social-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></svg><span>Canal oficial · @pulsopropio_</span><span class="social-ext" aria-hidden="true">↗</span>`;
   head.append(
     el("p", "eyebrow", "Red y difusión multimedia · Foro abierto moderado"),
     el("h1", "", "Comunidad y difusión"),
@@ -120,7 +126,8 @@ export function renderCommunity(ctx) {
       "p",
       "comm-intro",
       "Comparte proyectos musicales hechos con apoyo de IA transparente, enlaza tus lanzamientos en YouTube o SoundCloud, intercambia consejos de herramientas y conecta con músicos de tu ciudad."
-    )
+    ),
+    igBtn
   );
   page.append(head);
 
