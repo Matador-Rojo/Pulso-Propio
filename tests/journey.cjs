@@ -73,6 +73,7 @@ async function main() {
       assert.ok(result[0]>=640 && Math.abs(result[1]-28)<.3 && result[2]>0);
     }
     await goto("herramientas");
+    await page.locator(".catalog-record").first().waitFor();
     assert.equal(await page.locator(".catalog-record").count(),20);
     await page.locator("main input").first().fill("kits");
     assert.equal(await page.locator(".catalog-record").count(),1);
